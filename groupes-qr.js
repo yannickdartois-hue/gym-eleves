@@ -1,7 +1,7 @@
 /* =====================================================================
    groupes-qr.js — v1.2 : retrouver son groupe sur une autre tablette
    (chargé après plus.js ; app.js n'est pas modifié)
-   Le QR de la classe peut contenir g = {numéro: [rangs dans la liste]}
+   Le QR du jour peut contenir g = {numéro: [rangs dans la liste]}
    (groupes connus du professeur grâce aux fiches envoyées).
    « Nouveau groupe » → numéro → code : les noms du groupe sont cochés d'avance.
    Les élèves vérifient et peuvent décocher / cocher un autre nom.

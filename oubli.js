@@ -1,7 +1,7 @@
 /* =====================================================================
    oubli.js — code secret oublié : le professeur peut le retrouver
    ---------------------------------------------------------------------
-   Le QR de la classe apporte une clé publique du professeur (champ ek,
+   Le QR du jour apporte une clé publique du professeur (champ ek,
    ECDH P-256). Chaque fois qu'un groupe tape son code (création ou
    ouverture du carnet), le code est rangé sur le téléphone CHIFFRÉ pour
    cette clé : seul l'outil prof (clé privée sur l'iPad) peut le lire.
@@ -34,7 +34,7 @@ async function proteger(){
   }catch(e){}
 }
 
-/* --- Le QR de la classe : garder la clé du professeur --- */
+/* --- Le QR du jour : garder la clé du professeur --- */
 const _recevoirClasse=recevoirClasse;
 recevoirClasse=function(o){
   const r=_recevoirClasse(o);

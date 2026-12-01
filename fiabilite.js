@@ -1,6 +1,6 @@
 /* =====================================================================
    fiabilite.js — v1.1 : identités sûres et validations jamais perdues (chargé après app.js et plus.js)
-   Identités (le QR de la classe fait foi) :
+   Identités (le QR du jour fait foi) :
    - Groupe sans classe : « Ma fiche » est bloquée tant que la classe n'est pas choisie (hors démo).
    - Élève dont le nom n'est pas dans la liste de la classe : bandeau « touchez le bon nom ».
      Le nom est corrigé, ses validations restent les siennes (même identifiant).
@@ -40,7 +40,7 @@ function bandeauEnvoi(){if(!S||DEMO||!aEnvoyer())return '';let fin=false;try{con
 
 /* ---------- Ma fiche ---------- */
 const oF=vFiche;window.vFiche=function(){suivreNonEnvoye();
-  if(S&&!S.classe&&!DEMO)return sansClasse()+`<h2>Ma fiche</h2><p class="carte">Choisissez d’abord votre classe ci-dessus (ou scannez le QR de la classe) : sans elle, vos validations n’arriveraient pas dans votre classe chez le professeur.</p>`;
+  if(S&&!S.classe&&!DEMO)return sansClasse()+`<h2>Ma fiche</h2><p class="carte">Choisissez d’abord votre classe ci-dessus (ou scannez le QR du jour) : sans elle, vos validations n’arriveraient pas dans votre classe chez le professeur.</p>`;
   return bandeauNoms()+bandeauEnvoi()+bandeauInstall()+oF()};
 const oG=vGroupe;window.vGroupe=function(){return bandeauNoms()+oG()};
 const oR=rendre;window.rendre=function(){try{suivreNonEnvoye()}catch(e){}oR()};

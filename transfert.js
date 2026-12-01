@@ -109,7 +109,7 @@ async function reprendre(o,code){
   if(S.classe&&ROOT.classes[S.classe])S.cfg=JSON.parse(JSON.stringify(ROOT.classes[S.classe]));
   S.tab='fiche';S.cur=0;NAV=[];
   await enregistrer();
-  setTimeout(()=>toast(ROOT.classes[S.classe]?'Carnet repris ✔':'Carnet repris ✔ Scannez aussi le QR de la classe (professeur).'),400);
+  setTimeout(()=>toast(ROOT.classes[S.classe]?'Carnet repris ✔':'Carnet repris ✔ Scannez aussi le QR du jour (professeur).'),400);
 }
 function choisirReprise(){
   fen(`<h3>📲 Reprendre un carnet</h3>

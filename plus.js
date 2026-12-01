@@ -1,6 +1,6 @@
 /* =====================================================================
    plus.js — compléments de l'appli élève (chargé après app.js)
-   1. Validations du professeur reçues par le QR de la classe : les P
+   1. Validations du professeur reçues par le QR du jour : les P
       donnés dans l'outil prof reviennent sur la tablette, et un groupe
       qui a perdu son carnet (code oublié) retrouve ses niveaux.
    2. Objectif du jour : chaque élève choisit le niveau qu'il travaille.

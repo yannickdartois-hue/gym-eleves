@@ -1,17 +1,17 @@
 /* aide.js — mode d'emploi de l'appli élève de gymnastique (lu par eps-aide.js) */
 window.EPS_AIDE={appli:'Gymnastique · Élève',partageNote:'Juste après l’installation, <b>ouvre l’appli depuis son icône, avec le Wi-Fi, et touche « Télécharger les vidéos »</b> (environ 90 Mo) : sinon certaines vidéos ne se chargeront pas au gymnase.',bouton:false,publics:[
 {id:'eleve',titre:'Élève',chapitres:[
-{t:'📷 QR du jour (niveaux ⚠️)',html:`<ul>
-<li>Pour valider E un niveau ⚠️, la séance du jour doit être ouverte : scanne le <b>QR du jour</b> affiché par le professeur (« QR de la classe »). Rien à taper.</li>
+{t:'📷 QR du jour (à chaque cours)',html:`<ul>
+<li><b>À chaque cours</b>, scanne le <b>QR du jour</b> affiché par le professeur (bandeau orange en haut de « Ma fiche »). Il ouvre la séance pendant 2 h (indispensable pour valider E un niveau ⚠️), met à jour la liste de la classe et tes P. Rien à taper.</li>
 <li>Le QR n’est demandé que pour les niveaux ⚠️ (ou tous, si ton professeur l’a choisi), au moment de valider E.</li>
 <li>QR refusé ? Lis le message : QR d’un autre jour (vérifie la date du téléphone), d’une autre classe ou abîmé. Demande le QR du jour à ton professeur.</li>
 </ul>`},
 
 {t:'Commencer (premier cours)',html:`<ol>
 <li><b>Avant tout, avec le Wi-Fi</b> : installe l’appli sur l’écran d’accueil, ouvre-la depuis son icône et touche <span class="bouton">⬇ Télécharger les vidéos</span> (environ 90 Mo). Sans ça, certaines vidéos ne se chargeront pas au gymnase. Tant qu’il en manque, un bandeau orange le rappelle sur l’accueil.</li>
-<li><span class="bouton">📷 QR de la classe (prof)</span> : vise le QR que le professeur affiche. La liste de la classe arrive sur la tablette.</li>
+<li><span class="bouton">📷 QR du jour (prof)</span> : vise le QR que le professeur affiche. La liste de la classe arrive sur la tablette.</li>
 <li><span class="bouton">＋ Nouveau groupe</span> : choisis ta classe, puis un <b>code secret à 4 chiffres</b> (tapé deux fois). Retenez-le : il ouvre votre carnet à chaque cours. Un autre groupe ne peut pas le lire.</li>
-<li>Onglet <b>Groupe</b> : cochez vos noms dans la liste de la classe (2 à 8 élèves). Un nom manque ? Le professeur met la liste à jour, puis rescannez le QR de la classe. Un nom écrit autrement que dans la liste est signalé sur « Ma fiche » : choisissez le bon, les validations sont gardées.</li>
+<li>Onglet <b>Groupe</b> : cochez vos noms dans la liste de la classe (2 à 8 élèves). Un nom manque ? Le professeur met la liste à jour, puis rescannez le QR du jour. Un nom écrit autrement que dans la liste est signalé sur « Ma fiche » : choisissez le bon, les validations sont gardées.</li>
 <li><b>Ne rien perdre</b> : installez l’appli sur l’écran d’accueil, et envoyez la fiche au professeur à chaque fin de cours (un rappel s’affiche si des validations attendent depuis 15 min).</li>
 </ol><p class="astuce">Aux cours suivants : touche votre groupe sur l’accueil, puis le code. Le carnet se verrouille seul après 20 minutes sans toucher l’écran sur une tablette partagée, après 2 h sur un téléphone qui n’a que votre carnet.</p>`},
 {t:'Ma fiche : E et P',html:`<ul>
@@ -19,7 +19,7 @@ window.EPS_AIDE={appli:'Gymnastique · Élève',partageNote:'Juste après l’in
 <li>6 ateliers, niveaux <b>A à F</b>. Touche un niveau pour voir la vidéo, les consignes, le matériel et les critères.</li>
 <li><b>E</b> : un camarade t’observe. Il choisit son nom dans « Qui observe ? », coche les 2 critères, « réussi du premier coup » et « réception maîtrisée », puis <span class="bouton">✔ Valider E</span>.</li>
 <li>Raté ? Il laisse décochés les critères ratés et touche <span class="bouton">✗ Pas encore réussi</span> : l’appli te propose un exercice plus facile pour travailler ce point.</li>
-<li><b>P</b> : le professeur valide les P <b>à partir de la 3<sup>e</sup> séance</b> seulement. Touche <span class="bouton">📲 Montrer au professeur</span>. Il scanne le QR, te regarde faire et valide sur son iPad. Puis touche <span class="bouton">📷 Scanner la réponse du prof</span> et vise son écran : le P s’affiche. S’il n’a pas le temps, le P arrivera avec le QR de la classe.</li>
+<li><b>P</b> : le professeur valide les P <b>à partir de la 3<sup>e</sup> séance</b> seulement. Touche <span class="bouton">📲 Montrer au professeur</span>. Il scanne le QR, te regarde faire et valide sur son iPad. Puis touche <span class="bouton">📷 Scanner la réponse du prof</span> et vise son écran : le P s’affiche. S’il n’a pas le temps, le P arrivera avec le QR du jour.</li>
 <li>Un niveau s’ouvre quand le précédent est validé E (🔒 sinon). « Simple et correct vaut mieux que difficile et incorrect ».</li>
 </ul>`},
 {t:'Sécurité et niveaux ⚠️',html:`<ul>
@@ -43,7 +43,7 @@ window.EPS_AIDE={appli:'Gymnastique · Élève',partageNote:'Juste après l’in
 {t:'Fin du cours : envoyer',html:`<ol>
 <li>Onglet <b>Envoyer</b> : <span class="bouton">▦ Montrer le QR code</span> au professeur, qui le scanne. Ou <span class="bouton">📄 Enregistrer le fichier</span> puis déposez-le dans le Nuage (lien donné par le professeur).</li>
 <li><span class="bouton">🔒 Fermer</span> en haut pour verrouiller le carnet.</li>
-</ol><p class="astuce">Code oublié ? Touchez votre groupe, puis <b>Code oublié ?</b> : un QR s’affiche, le professeur le scanne et vous redonne votre code. (Possible dès que le groupe a scanné le QR de la classe puis tapé son code une fois.) Sinon : créez un nouveau groupe et choisissez vos noms dans la liste ; les niveaux déjà reçus par le professeur reviennent avec le QR de la classe.</p>`},
+</ol><p class="astuce">Code oublié ? Touchez votre groupe, puis <b>Code oublié ?</b> : un QR s’affiche, le professeur le scanne et vous redonne votre code. (Possible dès que le groupe a scanné le QR du jour puis tapé son code une fois.) Sinon : créez un nouveau groupe et choisissez vos noms dans la liste ; les niveaux déjà reçus par le professeur reviennent avec le QR du jour.</p>`},
 {t:'Changer de téléphone ou de tablette',html:`<ol>
 <li>Sur l’<b>ancien</b> téléphone : ouvrez le carnet → onglet <b>Groupe</b> → <span class="bouton">Transférer vers un autre téléphone</span>. Un QR code s’affiche.</li>
 <li>Sur le <b>nouveau</b> téléphone : Accueil → <span class="bouton">📲 Reprendre un carnet</span> → <span class="bouton">📷 Scanner le QR</span>, puis tapez votre code secret habituel.</li>
@@ -65,12 +65,12 @@ window.EPS_AIDE={appli:'Gymnastique · Élève',partageNote:'Juste après l’in
 {id:'prof',titre:'Professeur',chapitres:[
 {t:'Avant le premier cours',html:`<ol>
 <li>Outil prof → Réglages : importez la liste Pronote.</li>
-<li>Affichez le <b>QR de démarrage</b> de la classe : chaque tablette le scanne (accueil → « QR de la classe »).</li>
+<li>Affichez le <b>QR du jour</b> de la classe : chaque tablette le scanne (accueil → « QR du jour »).</li>
 <li>Si le gymnase n’a pas de Wi-Fi : demandez aux élèves, la veille et avec le Wi-Fi, de garder les vidéos des ateliers du jour (Accueil → Réglages : vidéos hors ligne ; 2 à 20 Mo par atelier, 87 Mo en tout).</li>
 </ol>`},
 {t:'Sur la tablette d’un groupe',html:`<ul>
 <li><b>Validation P</b> : l’élève touche « Montrer au professeur » ; dans votre outil, À valider → <span class="bouton">📷 Valider un élève</span>, scannez, validez, puis montrez votre réponse à l’élève. Même chemin pour « Le professeur ouvre ce niveau ». Aucun code n’est tapé sur les téléphones.</li>
-<li>Le QR de la classe porte aussi vos validations P : refaites-le scanner pour que les P donnés dans l’outil prof apparaissent sur les tablettes.</li>
+<li>Le QR du jour porte aussi vos validations P : refaites-le scanner pour que les P donnés dans l’outil prof apparaissent sur les tablettes.</li>
 <li>Barres asymétriques : cachées tant que vous ne les activez pas pour la classe (outil prof → Réglages).</li>
 </ul>`}
 ]}
