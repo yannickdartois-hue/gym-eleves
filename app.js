@@ -418,14 +418,15 @@ function dessinerQR(){
   const q=QRG,n=q.L.length;clearInterval(QRT);let i=0;
   const noms=S.eleves.map(e=>prenom(e.nom)).join(' & ')||'Groupe';
   const jour=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  fen(`<h3>${esc(noms)} · à montrer au prof</h3><p class="small muted">Gym · ${esc(jour)} · ${esc(S.classe||'')}${n>1?' · '+n+' QR qui défilent':''}</p>
-   <div class="qrbox grand qric" id="gqr"></div><p class="small" id="gqn" style="text-align:center;font-weight:700"></p>
+  fen(`<h3>${esc(noms)} · à montrer au prof</h3><p class="small muted">Gym · ${esc(jour)} · ${esc(S.classe||'')}${n>1?' · '+n+' QR à montrer l’un après l’autre':''}</p>
+   <div class="qrbox grand qric" id="gqr"></div><p class="small" id="gqn" style="text-align:center;font-weight:700"></p>${n>1?'<div class="rangee qrnav-m" style="justify-content:center;gap:8px;margin:8px 0"><button type="button" class="bt" data-qrm="-1" style="min-height:48px">◀ Précédent</button><button type="button" class="bt act" data-qrm="1" style="min-height:48px;font-weight:800">Suivant ▶</button></div>':''}
    <p class="small muted" style="text-align:center">Outil prof → « Scanner les QR ».${DEMO?' (Démo : l’outil prof l’accepte, dans sa propre démo.)':''}</p>
    <div class="rangee" style="margin-top:12px;justify-content:space-between"><button class="bt" type="button" data-act="fermer">Fermer</button><button class="bt act" type="button" data-act="qrfait">C’est scanné ✔</button></div>`);
   const z=$('#gqr'),m=$('#gqn');
   const peindre=()=>{try{z.innerHTML=GQR.svgQR(q.L[i])}catch(e){z.innerHTML='<p class="alerte">Trop de données pour un QR : utilisez le fichier.</p>'}
-    if(m)m.textContent=n>1?(i+1)+' / '+n+' · laisse le prof viser jusqu’au bout':''};
-  peindre();if(n>1)QRT=setInterval(()=>{if(!document.getElementById('gqr')){clearInterval(QRT);return}i=(i+1)%n;peindre()},1100);
+    if(m)m.textContent=n>1?'QR '+(i+1)+' sur '+n+(i<n-1?' : quand la tablette du prof a bipé, touche « Suivant ».':' : le dernier. Attends le grand signal de la tablette.'):'';const nv=document.querySelector('.qrnav-m');if(nv){nv.children[0].disabled=i===0;nv.children[1].disabled=i===n-1}};
+  /* déc. 2026 : plus de défilement automatique, c'est l'élève qui passe au QR suivant */
+  clearInterval(QRT);peindre();const nv=document.querySelector('.qrnav-m');if(nv)nv.onclick=e=>{const b=e.target.closest('[data-qrm]');if(!b||b.disabled)return;e.stopPropagation();i=Math.max(0,Math.min(n-1,i+(+b.dataset.qrm)));peindre()};
 }
 function nomFichier(){const sl=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');return `gym_${sl(S.classe)||'classe'}_${S.eleves.map(e=>sl(prenom(e.nom))).join('-')}_${today()}.json`}
 async function enregistrerFichier(){

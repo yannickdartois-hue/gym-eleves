@@ -30,8 +30,13 @@ function sonScan(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioCont
   (ok?[[1568,0,.12],[2093,.13,.22]]:[[330,0,.35]]).forEach(([f,d,l])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;o.connect(g);g.connect(comp);
     g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(1,t0+d+.01);g.gain.setValueAtTime(1,t0+d+l-.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+d+l);o.start(t0+d);o.stop(t0+d+l+.02)})}catch(e){}
   try{navigator.vibrate&&navigator.vibrate(ok?[90,60,90]:[300])}catch(e){}}
+/* déc. 2026 : QR en plusieurs parties — petit bip par partie, signal fort (3 notes + note longue) quand toutes sont lues */
+function sonPartie(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=660;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.1);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+0.12)}catch(e){}}
+function sonComplet(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime,comp=AC.createDynamicsCompressor();comp.connect(AC.destination);
+  [[880,0,.15],[1175,.17,.15],[1568,.34,.15],[1568,.62,.45]].forEach(([f,d,l])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;o.connect(g);g.connect(comp);g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(1,t0+d+.01);g.gain.setValueAtTime(1,t0+d+l-.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+d+l);o.start(t0+d);o.stop(t0+d+l+.02)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,80,200,80,400])}catch(e){}}
 function scanner(onCode,opts){
-  opts=opts||{};
+  opts=opts||{};try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   const v=document.createElement('div');
   v.className='scan-voile';
@@ -56,9 +61,10 @@ function scanner(onCode,opts){
       if(r&&r.data&&(r.data!==dernier||Date.now()-dernierT>4000)){
         dernier=r.data;dernierT=Date.now();
         try{
-          const res=await onCode(r.data);
+          window.QR_MULTI=false;const res=await onCode(r.data);
+          if(typeof res==='string'&&res.startsWith('…')){message(res,null);msg.className='scan-msg att';sonPartie();timer=setTimeout(tic,160);return}
           n++;cpt.textContent=n+' lu'+(n>1?'s':'');
-          message(res||'QR code lu.',true);sonScan(true);
+          message((window.QR_MULTI?'✓ Tous les QR lus · ':'')+(res||'QR code lu.'),true);window.QR_MULTI?sonComplet():sonScan(true);
           if(opts.reste){const z=v.querySelector('.scan-manque');if(z)z.innerHTML=opts.reste()}
           if(!opts.continu){fermer();return}
         }catch(e){message(e.message||String(e),false);sonScan(false)}
