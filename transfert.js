@@ -143,7 +143,7 @@ document.addEventListener('change',async ev=>{
 const _vAccueil=vAccueil,_vGroupe=vGroupe;
 vAccueil=function(){
   const h=_vAccueil();
-  const bt='<div class="rangee" style="margin-top:8px"><button class="bt" type="button" data-act="tr-reprendre">📲 Reprendre un carnet (autre téléphone)</button></div>';
+  const bt='<p style="text-align:center;margin:10px 0"><button class="acc-recup" type="button" data-act="tr-reprendre">📲 Reprendre un carnet (autre téléphone)</button></p>';   /* v1.27 : en petit (sert rarement) */
   const i=h.indexOf('<section class="carte" style="margin-top:20px">');
   return i>=0?h.slice(0,i)+bt+h.slice(i):h+bt;
 };

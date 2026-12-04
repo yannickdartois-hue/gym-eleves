@@ -182,12 +182,15 @@ function vBienvenue(){const inst=installee();
 function vAccueil(){
   const G=Object.entries(ROOT.groupes).sort((a,b)=>(b[1].vu||0)-(a[1].vu||0));
   if(!bienvenueVue())return vBienvenue();
-  return `<h2>Bonjour !</h2>${bandeauHL()}
-  <p class="muted">Ouvrez le carnet de votre groupe avec votre code secret.</p>
-  ${G.length?G.map(([id,g])=>`<button class="groupe" type="button" data-act="ouvrir" data-v="${id}"><span style="font-size:28px">🔒</span><b>${g.lt?'Groupe '+esc(g.lt)+' · ':''}${esc(g.noms&&g.noms.length?g.noms.join(', '):'Groupe sans élève')}<br><span class="small muted">${esc(g.classe||'classe ?')}${g.vu?' · '+dateFr(g.vu):''}${g.aEnvoyer?' · <span style="color:var(--alerte)">à envoyer</span>':''}</span></b><span aria-hidden="true">›</span></button>`).join(''):'<p class="carte small">Aucun groupe sur cette tablette pour l’instant.</p>'}
-  <div class="rangee" style="margin-top:14px"><button class="bt act" type="button" data-act="nouveau">＋ Nouveau groupe</button><button class="bt" type="button" data-act="scanclasse">📷 QR du jour (prof)</button></div>
-  <section class="carte" style="margin-top:20px"><h3>🎬 Apprendre sans ouvrir de carnet</h3><p class="small muted">Vidéos, consignes et aides de tous les ateliers.</p><button class="bt" type="button" data-act="onglet" data-v="apprendre">Voir les ateliers</button></section>
-  ${carteDemo()}
+  /* v1.27 : accueil allégé — le groupe en premier, en grand et en couleur ; « Nouveau groupe » replié ; démo en petit
+     (les ateliers restent dans l'onglet « Apprendre » en bas ; message des vidéos seulement s'il en manque) */
+  const tous=[...new Set(Object.values(GYM.fiches).flatMap(f=>f.vid.map(v=>v[0])))],manque=tous.some(f=>!HL.has(f));
+  const nouveau=`<div class="rangee"><button class="bt act" type="button" data-act="nouveau">＋ Créer notre groupe</button><button class="bt" type="button" data-act="scanclasse">📷 QR du jour (prof)</button></div>`;
+  return `<h2>${G.length?'Ton groupe':'Bonjour !'}</h2>${manque?bandeauHL():''}
+  ${G.length?G.map(([id,g])=>`<button class="acc-g" type="button" data-act="ouvrir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${g.lt?'Groupe '+esc(g.lt)+' · ':''}${esc(g.noms&&g.noms.length?g.noms.join(', '):'Groupe sans élève')}</span><span class="acc-cl">${esc(g.classe||'classe ?')}</span>${g.aEnvoyer?'<span class="acc-ne">⚠ à envoyer</span>':''}</button>`).join('')
+    +`<details class="carte acc-nouveau"><summary>＋ Nouveau groupe</summary>${nouveau}</details>`
+  :`<section class="carte"><h3>＋ Nouveau groupe</h3>${nouveau}</section>`}
+  <div class="acc-outils"><button type="button" class="bt mini" data-act="demo">👀 Démo (code prof 0000)</button></div>
   <details class="carte"><summary class="small" style="min-height:44px;font-weight:700">Réglages : vidéos hors ligne</summary>
     <h3 style="margin-top:6px">🎬 Vidéos hors ligne</h3>
     <p class="small muted">Sans Wi-Fi au gymnase, gardez sur le téléphone les vidéos des ateliers que vous travaillez. À faire avec le Wi-Fi (évitez les données mobiles). Sur le téléphone : <b id="nb-hl">…</b></p>
