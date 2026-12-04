@@ -41,7 +41,7 @@ window.EPS_AIDE={appli:'Gymnastique · Élève',partageNote:'Juste après l’in
 <li><b>🔄 Rotation</b> : si le professeur a lancé une rotation, indique votre numéro de groupe ; la fiche affiche l’atelier où aller et le temps restant.</li>
 </ul>`},
 {t:'Fin du cours : envoyer',html:`<ol>
-<li>Onglet <b>Envoyer</b> : <span class="bouton">▦ Montrer le QR code</span> au professeur, qui le scanne. Ou <span class="bouton">📄 Enregistrer le fichier</span> puis déposez-le dans le Nuage (lien donné par le professeur).</li>
+<li>Onglet <b>Envoyer</b> : <span class="bouton">▦ Montrer le QR au prof</span>, qui le scanne. Ou <span class="bouton">📄 Enregistrer le fichier</span> puis déposez-le dans le Nuage (lien donné par le professeur).</li>
 <li><span class="bouton">🔒 Fermer</span> en haut pour verrouiller le carnet.</li>
 </ol><p class="astuce">Code oublié ? Touchez votre groupe, puis <b>Code oublié ?</b> : un QR s’affiche, le professeur le scanne et vous redonne votre code. (Possible dès que le groupe a scanné le QR du jour puis tapé son code une fois.) Sinon : créez un nouveau groupe et choisissez vos noms dans la liste ; les niveaux déjà reçus par le professeur reviennent avec le QR du jour.</p>`},
 {t:'Changer de téléphone ou de tablette',html:`<ol>
