@@ -155,7 +155,7 @@ function rendre(){
   else if(!S)h=VUE==='apprendre'?vApprendre():vAccueil();
   else h={fiche:vFiche,apprendre:vApprendre,envoi:vEnvoi,groupe:vGroupe}[S.tab]();
   app.innerHTML=bandeauDemo()+h;
-  const T=S?[['fiche','📋','Ma fiche'],['apprendre','🎬','Apprendre'],['envoi','📤','Envoyer'],['groupe','👥','Groupe']]:[['accueil','🏠','Accueil'],['apprendre','🎬','Apprendre']];
+  const T=S?[['fiche','📋','Ma fiche'],['apprendre','🎬','Apprendre'],['groupe','👥','Groupe'],['envoi','📤','Envoyer']]:[['accueil','🏠','Accueil'],['apprendre','🎬','Apprendre']];
   const cur=S?S.tab:VUE;
   $('#onglets').innerHTML=T.map(([k,i,l])=>`<button type="button" class="${cur===k&&!NAV.length?'ici':''}" data-act="onglet" data-v="${k}"><i>${i}</i>${l}${k==='envoi'&&aEnvoyer()?' •':''}</button>`).join('');
   brancherVideos();
