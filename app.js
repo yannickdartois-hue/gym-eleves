@@ -179,6 +179,9 @@ function vBienvenue(){const inst=installee();
   <section class="carte etape"><h3>④ Créer notre groupe</h3><p class="small">Numéro du groupe, code secret à 4 chiffres, puis vous cochez vos noms dans la liste.</p><div class="rangee"><button class="bt ${Object.keys(ROOT.classes).length?'act':''}" type="button" data-act="nouveau">＋ Créer notre groupe</button></div></section>
   <div class="rangee" style="margin-top:14px"><button class="bt" type="button" data-act="bienvenueok">Passer : nous avons déjà un groupe</button></div>
   ${carteDemo()}`}
+/* Plusieurs groupes sur le même appareil : une couleur différente par groupe (toujours la même pour un groupe donné) */
+const COUL_G=["#0f766e", "#1d4ed8", "#c2410c"];
+function coulG(id){const i=Object.keys(ROOT.groupes).sort().indexOf(id);return COUL_G[(i<0?0:i)%COUL_G.length]}
 function vAccueil(){
   const G=Object.entries(ROOT.groupes).sort((a,b)=>(b[1].vu||0)-(a[1].vu||0));
   if(!bienvenueVue())return vBienvenue();
@@ -187,7 +190,7 @@ function vAccueil(){
   const tous=[...new Set(Object.values(GYM.fiches).flatMap(f=>f.vid.map(v=>v[0])))],manque=tous.some(f=>!HL.has(f));
   const nouveau=`<div class="rangee"><button class="bt act" type="button" data-act="nouveau">＋ Créer notre groupe</button><button class="bt" type="button" data-act="scanclasse">📷 QR du jour (prof)</button></div>`;
   return `<h2>${G.length?'Ton groupe':'Bonjour !'}</h2>${manque?bandeauHL():''}
-  ${G.length?G.map(([id,g])=>`<button class="acc-g" type="button" data-act="ouvrir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${g.lt?'Groupe '+esc(g.lt)+' · ':''}${esc(g.noms&&g.noms.length?g.noms.join(', '):'Groupe sans élève')}</span><span class="acc-cl">${esc(g.classe||'classe ?')}</span>${g.aEnvoyer?'<span class="acc-ne">⚠ à envoyer</span>':''}</button>`).join('')
+  ${G.length?G.map(([id,g])=>`<button class="acc-g" type="button" style="background:${coulG(id)}" data-act="ouvrir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${g.lt?'Groupe '+esc(g.lt)+' · ':''}${esc(g.noms&&g.noms.length?g.noms.join(', '):'Groupe sans élève')}</span><span class="acc-cl">${esc(g.classe||'classe ?')}</span>${g.aEnvoyer?'<span class="acc-ne">⚠ à envoyer</span>':''}</button>`).join('')
     +`<details class="carte acc-nouveau"><summary>＋ Nouveau groupe</summary>${nouveau}</details>`
   :`<section class="carte"><h3>＋ Nouveau groupe</h3>${nouveau}</section>`}
   <div class="acc-outils"><button type="button" class="bt mini" data-act="demo">👀 Démo (code prof 0000)</button></div>
