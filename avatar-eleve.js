@@ -23,17 +23,17 @@ const reste=n=>A.PAS-(n%A.PAS);
 function carte(E){const st=stats(E.id),id=choix(E),a=A.parId[id];
   const suite=st.nb>=A.AV.length?'Tous les personnages sont débloqués !':`Prochain personnage dans <b>${reste(st.n)}</b> niveau${reste(st.n)>1?'x':''} validé${reste(st.n)>1?'s':''}.`;
   const grandir=st.f<2?`<br>Pour grandir : un niveau <b>${st.f===0?'C':'E'}</b> validé par le professeur.`:'';
-  return `<section class="carte gav-carte"><div class="gav-fig">${A.svg(id,st.f,{px:104})}</div>
-  <div class="gav-txt"><b style="font-size:1.1em">${esc(a.n)}</b><small>${NOMF[st.f]} · ${esc(A.FIG[st.f===0?'salut':st.f===1?a.f2:a.f3])}</small>
-  <span class="small">${st.n} niveau${st.n>1?'x':''} validé${st.n>1?'s':''} · ${st.nb} / ${A.AV.length} personnages<br>${suite}${grandir}</span>
-  <button class="bt mini" type="button" data-act="gavchoix">Changer de personnage</button></div></section>`}
+  /* v1.32 : carte compacte (la liste des ateliers reste visible dès l'ouverture) ; le détail est dans « Changer » */
+  return `<section class="carte gav-carte gav-c1"><div class="gav-fig">${A.svg(id,st.f,{px:56})}</div>
+  <div class="gav-txt"><span><b>${esc(a.n)}</b> · ${st.n} niveau${st.n>1?'x':''}</span><small>${st.nb>=A.AV.length?'Tous débloqués !':`Encore ${reste(st.n)} niveau${reste(st.n)>1?'x':''} pour le suivant`}</small></div>
+  <button class="bt mini" type="button" data-act="gavchoix">Changer</button></section>`}
 const vF=vFiche;
 window.vFiche=function(){let h=vF();if(!S||!S.eleves.length)return h;const E=elv();
   return h.replace(/(<h2>Fiche de [^<]*<\/h2>)/,'$1'+carte(E))};
 
 /* ---------- choisir son personnage ---------- */
 function picker(){const E=elv(),st=stats(E.id),L=dispo(E,st.nb),cur=choix(E),O=A.ordre(E.nom);
-  fen(`<h3>Choisis ton personnage</h3><p class="small muted" style="margin-top:-4px">${st.nb} / ${A.AV.length} débloqués. Sa taille et sa figure suivent ton meilleur niveau validé par le professeur.</p>
+  fen(`<h3>Choisis ton personnage</h3><p class="small muted" style="margin-top:-4px">${st.nb} / ${A.AV.length} débloqués. Sa taille et sa figure suivent ton meilleur niveau validé par le professeur.${st.f<2?` Pour grandir : un niveau <b>${st.f===0?'C':'E'}</b> validé par le professeur.`:''}</p>
   <div class="gav-grille">${O.map((id,i)=>{const ok=L.includes(id),a=A.parId[id];
     if(!ok){const manque=(i)*A.PAS-st.n;return `<div class="gav-c gav-off">${A.svg(id,0,{px:80,gris:1,titre:'Personnage verrouillé'})}<small>🔒 dans ${manque} niveau${manque>1?'x':''}</small></div>`}
     return `<button type="button" class="gav-c${id===cur?' on':''}" data-act="gavpris" data-v="${id}">${A.svg(id,st.f,{px:80,anim:id===cur})}<small>${esc(a.n)}</small></button>`}).join('')}</div>

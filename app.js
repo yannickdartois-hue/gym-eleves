@@ -207,7 +207,7 @@ function vGroupe(){
   const C=S.cfg;
   return `<h2>Notre groupe${S.lt?' · '+esc(S.lt):''}</h2>
   <section class="carte"><p class="small muted">${S.classe?'Classe <b>'+esc(S.classe)+'</b>':'Classe non choisie'}${C&&C.eleves&&C.eleves.length?' · liste du professeur reçue':''}</p>
-  ${S.eleves.length?S.eleves.map((e,i)=>`<div class="rangee" style="justify-content:space-between;border-top:1px solid var(--trait);padding:8px 0"><b>${esc(e.nom)}</b><button class="bt mini danger" type="button" data-act="retirer" data-v="${i}">Retirer</button></div>`).join(''):'<p>Ajoutez les élèves du groupe (2 à 8) en les choisissant dans la liste de la classe. Un nom manque ? Le professeur met la liste à jour, puis rescannez le QR du jour.</p>'}
+  ${S.eleves.length?S.eleves.map(e=>`<div style="border-top:1px solid var(--trait);padding:10px 0"><b>${esc(e.nom)}</b></div>`).join('')+`<details class="modg"><summary>Modifier le groupe</summary>${S.eleves.map((e,i)=>`<div class="rangee" style="justify-content:space-between;padding:6px 0"><span>${esc(e.nom)}</span><button class="bt mini danger" type="button" data-act="retirer" data-v="${i}">Retirer</button></div>`).join('')}</details>`:'<p>Ajoutez les élèves du groupe (2 à 8) en les choisissant dans la liste de la classe. Un nom manque ? Le professeur met la liste à jour, puis rescannez le QR du jour.</p>'}
   ${S.eleves.length<MAX_GROUPE?`<div class="rangee" style="margin-top:10px">${C&&C.eleves&&C.eleves.length?'<button class="bt act" type="button" data-act="choisirnoms">＋ Choisir dans la liste de la classe</button>':''}${C&&C.eleves&&C.eleves.length?'':'<button class="bt" type="button" data-act="ajoutnom">＋ Écrire prénom et nom</button>'}</div>`:''}
   </section>
   <section class="carte"><h3>Numéro du groupe ${S.lt?'· '+esc(S.lt):''}</h3><p class="small muted">Celui que le professeur vous donne pour la rotation des ateliers.</p>${choixLettre(S.lt||'',S.classe).replace('class="qui lettres"','class="qui lettres" data-groupe="1"')}</section>
@@ -400,7 +400,7 @@ function vEnvoi(){
   ${aEnvoyer()?'<p class="alerte eps-av-ligne">'+AVM('envoyer')+'<span>Des validations n’ont pas encore été envoyées.</span></p>':S.envoi?AVT('bravo','Fiche envoyée. Bravo, à la prochaine !')+`<p class="tampon p">Envoyé le ${dateFr(S.envoi)}</p>`:''}
   <div class="rangee"><button class="bt act" type="button" data-act="qr">▦ Montrer le QR au prof</button><button class="bt" type="button" data-act="fichier">📄 Enregistrer le fichier</button>
   ${S.cfg&&S.cfg.lien?`<a class="bt" href="${esc(S.cfg.lien)}" target="_blank" rel="noopener">☁️ Ouvrir le dépôt Nuage</a>`:''}</div>
-  <section class="carte" style="margin-top:16px"><h3>Résumé</h3>${S.eleves.map(e=>`<div style="border-top:1px solid var(--trait);padding:8px 0"><b>${esc(e.nom)}</b>${GYM.ateliers.map(a=>`<div class="rangee small" style="gap:6px"><span style="min-width:150px">${a.n}. ${esc(a.court)}</span>${puces(e.id,a.n)}</div>`).join('')}</div>`).join('')}</section>`;
+  <section class="carte" style="margin-top:16px"><h3>Résumé</h3>${S.eleves.map(e=>`<div style="border-top:1px solid var(--trait);padding:8px 0"><b>${esc(e.nom)}</b>${GYM.ateliers.map(a=>`<div class="resum-l small"><span>${a.n}. ${esc(a.court)}</span>${puces(e.id,a.n)}</div>`).join('')}</div>`).join('')}</section>`;
 }
 /* v1.17 : QR allégé (v:2) pour qu'il se lise toujours : dates en minutes avant l'envoi, observateur = son numéro dans
    le groupe (le QR contient déjà la liste des noms ; « professeur », « ? » ou un ancien membre restent écrits en entier),
