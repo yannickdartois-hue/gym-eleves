@@ -561,7 +561,8 @@ document.addEventListener('click',async ev=>{
     case 'valE':{
       if(!DEMO&&S.exige!==new Date().toDateString()){fen(`<h3>⚠️ La gym est une activité exigeante</h3><p>On ne valide que ce qui est <b>parfait</b> et <b>identique à la vidéo</b> : un seul critère raté, et on recommence.</p><p class="small">« Simple et correct vaut mieux que difficile et incorrect. » Le professeur contrôle les validations, et peut les annuler.</p><div class="rangee"><button class="bt act" type="button" data-act="exigeok" data-v="${v}">J’ai compris, on est exigeants</button><button class="bt" type="button" data-act="fermer">On recommence d’abord</button></div>`);return}
       // Niveaux ⚠️ (ou tous si le prof l’a choisi pour la classe) : validation E seulement en cours (QR du jour du professeur, eps-code.js).
-      /* 09/12/2026 : plus de verrou « QR du jour » (l'appli ne sert qu'en cours, sur les tablettes du lycée) */
+      /* 09/12/2026 : toute validation E demande la séance du jour ouverte (QR du jour, ou secours « Code du professeur ») */
+      if(window.EPSCode&&EPSCode.etat()==='fermee'){const k=v;EPSCode.exiger(()=>{const b=document.querySelector('[data-act="valE"][data-v="'+k+'"]');if(b)b.click()});return}
       const coches=[...document.querySelectorAll('[data-cr]')];
       if(coches.some(c=>!c.checked)){toast('Toutes les cases doivent être cochées : sinon, on recommence !');return}
       const autres=S.eleves.filter(x=>x.id!==elv().id);
