@@ -1,10 +1,11 @@
 /* aide.js — mode d'emploi de l'appli élève de gymnastique (lu par eps-aide.js) */
 window.EPS_AIDE={appli:'Gymnastique · Élève',partageNote:'Juste après l’installation, <b>ouvre l’appli depuis son icône, avec le Wi-Fi, et touche « Télécharger les vidéos »</b> (environ 90 Mo) : sinon certaines vidéos ne se chargeront pas au gymnase.',bouton:false,publics:[
 {id:'eleve',titre:'Élève',chapitres:[
-{t:'📷 QR du professeur (facultatif)',html:`<ul>
-<li>Plus besoin de scanner un QR à chaque cours : toutes les saisies sont ouvertes.</li>
-<li>Le QR du professeur reste possible : il apporte la liste de la classe et les validations P données dans l’outil prof.</li>
-<li>Sans QR : en créant le groupe, écrivez votre classe (ex. 1G3), puis vos prénoms et noms.</li>
+{t:'📷 QR du jour (à chaque cours)',html:`<ul>
+<li>Au début du cours, ouvrez votre carnet (code du groupe) : l’appli demande de <b>scanner le QR du jour</b> affiché par le professeur. La séance s’ouvre pour la journée.</li>
+<li>Sans QR du jour, vous pouvez regarder les vidéos et les fiches, mais pas valider.</li>
+<li>Le QR ne passe pas ? Touchez « Le QR ne passe pas ? Code du professeur » : le professeur tape son code et la séance s’ouvre.</li>
+<li>À la fin du cours, onglet <b>Envoyer</b> : montrez le QR de votre tablette au professeur, qui le scanne.</li>
 </ul>`},
 
 {t:'Commencer (premier cours)',html:`<ol>
@@ -65,7 +66,7 @@ window.EPS_AIDE={appli:'Gymnastique · Élève',partageNote:'Juste après l’in
 {id:'prof',titre:'Professeur',chapitres:[
 {t:'Avant le premier cours',html:`<ol>
 <li>Outil prof → Réglages : importez la liste Pronote.</li>
-<li>Facultatif : affichez le QR de la classe pour envoyer la liste des élèves aux tablettes. Sinon, les élèves écrivent leur classe et leurs noms. La première validation P sur une tablette vous demande de choisir votre code (le même que dans l’outil prof).</li>
+<li>Au début de chaque cours, affichez le <b>QR du jour</b> (outil prof → ▦ QR du jour) : chaque groupe le scanne en ouvrant son carnet. Il apporte aussi la liste de la classe et votre code. Si une tablette ne lit pas le QR : « Code du professeur », vous tapez votre code. Sans QR reçu, la tablette vous demande de choisir votre code la première fois (prenez celui de l’outil prof).</li>
 <li>Si le gymnase n’a pas de Wi-Fi : demandez aux élèves, la veille et avec le Wi-Fi, de garder les vidéos des ateliers du jour (Accueil → Réglages : vidéos hors ligne ; 2 à 20 Mo par atelier, 87 Mo en tout).</li>
 </ol>`},
 {t:'Sur la tablette d’un groupe',html:`<ul>

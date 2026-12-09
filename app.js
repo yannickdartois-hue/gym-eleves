@@ -64,6 +64,8 @@ async function ouvrir(id,code){
   delete g.essais;CLEF=k;S=Object.assign(vide(),JSON.parse(txt));ACTIF=id;
   if(S.classe&&ROOT.classes[S.classe])S.cfg=JSON.parse(JSON.stringify(ROOT.classes[S.classe]));
   S.tab=S.eleves.length?'fiche':'groupe';S.cur=0;NAV=[];
+  /* 09/12/2026 : carnet ouvert → s'il n'a pas le QR du jour, on le demande tout de suite (comme en demi-fond) */
+  setTimeout(()=>{if(window.EPSCode&&!DEMO&&S&&S.eleves.length&&EPSCode.etat()==='fermee')EPSCode.demander()},700);
   await enregistrer();
 }
 async function verrouiller(){await enregistrer();DEMO=false;S=null;ACTIF=null;CLEF=null;NAV=[]}
@@ -454,13 +456,14 @@ function marquerEnvoye(){S.envoi=Date.now();sauver();rendre();toast('Fiche envoy
 /* ---------- QR du jour (donné par le prof) ---------- */
 function recevoirClasse(o){
   if(o.t!=='C')throw new Error('Ce n’est pas le QR du jour.');
-  const cfg={classe:o.c,eleves:o.l||[],lien:o.u||'',pk:o.pk||'',barres:!!o.b,liaisons:!!o.li,tc:!!o.tc};
+  const av=ROOT.classes[o.c]||{}; /* 09/12/2026 : un QR allégé (sans liste ni P) garde ce que la tablette avait déjà */
+  const cfg={classe:o.c,eleves:o.l||av.eleves||[],lien:o.u||av.lien||'',pk:o.pk||av.pk||'',pin:o.pin||av.pin||'',barres:!!o.b,liaisons:!!o.li,tc:!!o.tc};if(av.pv&&!o.pv){cfg.pv=av.pv;cfg.pts=av.pts}
   if(window.EPSCode)EPSCode.memoriserCle(o.c,o.cc);
   if(window.EPSCode&&EPSCode.appliquerJour&&o.cj)EPSCode.appliquerJour(o.c,o.cj); // QR du jour : ouvre la séance sans taper le code
   ROOT.classes[o.c]=cfg;ecrireRoot();
   if(S&&(!S.classe||S.classe===o.c)){S.classe=o.c;S.cfg=JSON.parse(JSON.stringify(cfg));sauver()}
   rendre();
-  return 'Classe '+o.c+' : '+(o.l||[]).length+' élèves.';
+  return 'Classe '+o.c+' : '+cfg.eleves.length+' élèves.';
 }
 
 /* ---------- Vidéos ---------- */
@@ -525,7 +528,7 @@ document.addEventListener('click',async ev=>{
     case 'codeok':validerCode();break;
     case 'codeoubli':fen(`<h3>Code oublié</h3><p>Ce carnet est trop ancien pour que le professeur retrouve le code. Voici quoi faire :</p><ol class="small"><li><b>Créez un nouveau groupe</b> avec un nouveau code : notez-le.</li><li><b>Scannez le QR du jour</b> du professeur dans ce nouveau groupe : à l’avenir, il pourra retrouver votre code.</li><li><b>Prévenez le professeur</b> : vos validations envoyées sont chez lui, il peut vous redonner vos niveaux.</li></ol><div class="rangee"><button class="bt noir" type="button" data-act="fermer">Compris</button></div>`);break;
     case 'verrou':if(DEMO){quitterDemo();fermer();rendre();break}await verrouiller();fermer();VUE='accueil';rendre();break;
-    case 'scanclasse':GQR.scanner(async t=>recevoirClasse(await GQR.decoder(t)),{titre:'QR du jour',aide:'Visez le QR affiché par le professeur.'});break;
+    case 'scanclasse':GQR.scanner(async t=>{const o=await GQR.decoder(t);classeQR(o);return recevoirClasse(o)},{titre:'QR du jour',aide:'Visez le QR affiché par le professeur.'});break;
     case 'choisirnoms':{
       const pris=new Set(Object.values(ROOT.groupes).filter(g=>g.classe===S.classe).flatMap(g=>g.noms||[]));
       const deja=new Set(S.eleves.map(e=>e.nom));
@@ -598,7 +601,17 @@ if(/[?&]demo\b/.test(location.search))ouvrirDemo().then(rendre);
 rendre();compterHL();
 
 /* Séance du jour (eps-code.js v2, commun) : en gym, seuls les niveaux ⚠️ (ou tous, option du prof) demandent le QR du jour du professeur pour valider E. Aucun code à taper. */
-if(window.EPSCode)EPSCode.eleve({app:'gye',qrApp:'GYM',scanner:v=>GQR.scanner(async t=>{let o;try{o=await GQR.decoder(t)}catch(e){throw new Error('Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.')}await v(o);return recevoirClasse(o)},{titre:'QR du jour',aide:'Visez le QR affiché par le professeur.'}),classe:()=>S&&S.classe||'',seance:()=>'G',seances:()=>['G'],nom:()=>'Le cours du jour',ouvrir:()=>{},actif:()=>false,bandeau:false,demo:()=>DEMO});
+/* 09/12/2026 : même fonctionnement que le demi-fond élève — au début du cours, le groupe scanne le QR du jour (outil prof) :
+   la séance s'ouvre pour la journée ; sans QR du jour, on consulte (vidéos, fiches, envoi) mais on ne saisit pas.
+   Secours : « Le QR ne passe pas ? » → le professeur tape son code sur la tablette et la séance s'ouvre. */
+const LIBRE_GYM=['aide-ciblee','ajoutnom','atel','atelier','bienvenueok','boucle','charger','choisirnoms','codeok','codeoubli','demo','demoP','demofin','duo-jouer','duo-oubli','duo-vit','exigeok','fermer','fiche','fichier','fleche','grp','info','install','lettre','lire','lirecrit','montrer','niveau','nom-ok','noms-ok','nouveau','nvsuite','onglet','ouvrir','pcode','pinok','pinregle','qr','qrfait','qrprec','qrsuiv','qui','rattacher','recul','retirer','retirer-ok','retour','scanP','scanclasse','supp-ok','suppgroupe','toutcharger','verrou','viderhl','vitesse'];
+const nrmC=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+/* charte 7 septies : un carnet sans classe, ou écrite autrement (« 1g3 »), prend la classe du QR ; une autre classe reste refusée */
+function classeQR(o){if(!S||!o||o.t!=='C'||!o.c||S.classe===o.c)return;if(!S.classe||nrmC(S.classe)===nrmC(o.c)){S.classe=o.c;if(ROOT.groupes[ACTIF])ROOT.groupes[ACTIF].classe=o.c;ecrireRoot();sauver()}}
+if(window.EPSCode)EPSCode.eleve({app:'gye',qrApp:'GYM',cleObligatoire:true,zone:'#app',libre:LIBRE_GYM,
+  scanner:v=>GQR.scanner(async t=>{let o;try{o=await GQR.decoder(t)}catch(e){throw new Error('Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.')}classeQR(o);await v(o);return recevoirClasse(o)},{titre:'QR du jour',aide:'Visez le QR affiché par le professeur.'}),
+  classe:()=>S?(S.classe||'—'):'',seance:()=>'G',seances:()=>['G'],nom:()=>'La séance du jour',ouvrir:()=>{},actif:()=>!!S&&!DEMO,demo:()=>DEMO,
+  secours:ok=>demanderProf('Ouvrir la séance du jour',ok)});
 
 /* ---------- Validation P par QR signé (le code du prof n’est plus tapé sur les téléphones) ----------
    1. « Montrer au professeur » : QR de demande (t:'V').  2. Le prof le scanne et valide dans son outil.

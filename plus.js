@@ -32,7 +32,7 @@ function fusionProf(){
   const _rc=recevoirClasse;
   recevoirClasse=function(o){
     let m=_rc(o);
-    const C=ROOT.classes[o.c];C.pv=o.pv||{};C.pts=o.ts||Math.round(Date.now()/1000);ecrireRoot();
+    const C=ROOT.classes[o.c];if(o.pv){C.pv=o.pv;C.pts=o.ts||Math.round(Date.now()/1000)}else C.pv=C.pv||{};ecrireRoot(); /* 09/12/2026 : QR allégé sans P → on garde les P déjà reçus */
     if(S&&S.classe===o.c){S.cfg=JSON.parse(JSON.stringify(C));const n=fusionProf();if(n)m+=' · '+n+' validation'+(n>1?'s':'')+' du professeur ajoutée'+(n>1?'s':'');sauver();rendre()}
     return m;
   };

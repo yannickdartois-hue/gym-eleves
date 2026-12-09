@@ -9,7 +9,9 @@
      aux téléphones par le QR de classe (champ « cc »).
    - Preuve de séance (4 chiffres) = HMAC-SHA-256(clé, classe|date|séance).
      v2 (chantier 9, 26/11/2026) : elle n'est plus jamais affichée ni tapée.
-     Elle voyage dans le QR du jour (champ cj) ; le téléphone refait le
+     Option secours (09/12/2026) : secours:function(ok){…} → lien « Le QR ne passe pas ? Code du professeur » ;
+     l'appli vérifie le code du prof puis appelle ok() : la séance du jour s'ouvre comme avec le QR.
+     Elle voyage dans le QR de démarrage (champ cj) ; le téléphone refait le
      calcul hors ligne. Un QR juste ouvre CETTE séance, ce jour-là, 2 heures.
    - Sans clé (QR de classe scanné avant cette version), rien n'est bloqué.
    Pas de verrou en démo, dans une iframe ni pour les robots de test.
@@ -82,7 +84,7 @@
        libreSel:'[data-tab]',         autres éléments jamais bloqués (sélecteur CSS)
        demo:()=>false,
        bandeau:true,                  bandeau rouge/vert en haut de la zone
-       qrApp:'TTE',                   champ « a » attendu dans le QR du jour
+       qrApp:'TTE',                   champ « a » attendu dans le QR de démarrage
        scanner:verif=>{…}             ouvre le lecteur ; pour chaque QR lu : await verif(objet) AVANT de le traiter
                                       (verif lève une erreur au message clair si le QR n'ouvre pas la séance)
      })
@@ -103,7 +105,7 @@
   }
   function nom(s){return C&&C.nom?C.nom(s):'Séance '+s}
 
-  /* v2 : plus aucune saisie. Seul le QR du jour du jour (affiché par le professeur) ouvre la séance. */
+  /* v2 : plus aucune saisie. Seul le QR de démarrage du jour (affiché par le professeur) ouvre la séance. */
   var SUITE=' Demande le QR du jour à ton professeur.';
   function demander(apres){
     var c=C.classe&&C.classe();if(!c)return;
@@ -111,12 +113,17 @@
     var o=ouverture(c),cur=C.seance&&C.seance();
     var info=o?'<p>La séance ouverte aujourd’hui est <b>'+esc(nom(o.s))+'</b> (jusqu’à '+heure(o.fin)+').</p>'+(String(o.s)!==String(cur)?'<p><button type="button" class="eps-code-ok" id="eps-code-aller" style="width:100%">Aller à '+esc(nom(o.s))+'</button></p>':''):'';
     var v=fenetre('<h3>📷 Ouvrir la séance</h3><p>Scanne le <b>QR du jour</b> affiché par ton professeur : la séance s’ouvre toute seule '+duree()+'.</p>'+info+
-      (C.scanner?'<p><button type="button" class="eps-code-ok" id="eps-code-scan" style="width:100%;min-height:56px;font-size:18px">📷 Scanner le QR du jour</button></p>':'<p><b>Ouvre « Scanner le QR du jour » dans l’appli.</b></p>')+
+      (C.scanner?'<p><button type="button" class="eps-code-ok" id="eps-code-scan" style="width:100%;min-height:56px;font-size:18px">📷 Scanner le QR du jour</button></p>':'<p><b>Ouvre « Scanner le QR de la classe » dans l’appli.</b></p>')+
+      (C.secours?'<p style="text-align:center;margin:4px 0 0"><button type="button" id="eps-code-secours" style="background:none;border:0;color:#475569;text-decoration:underline;font:inherit;font-size:15px;min-height:44px;cursor:pointer">Le QR ne passe pas ? Code du professeur</button></p>':'')+
       '<div class="eps-code-bts"><button type="button" class="eps-code-non" id="eps-code-non">Annuler</button></div>');
+    /* 09/12/2026 (option secours) : si le QR ne se lit pas, le professeur ouvre la séance du jour avec son code sur l'appareil */
+    var sec=v.querySelector('#eps-code-secours');if(sec)sec.onclick=function(){fermerFen();C.secours(function(){ouvrirSecours(c);if(apres)setTimeout(apres,300)})};
     var scb=v.querySelector('#eps-code-scan');if(scb)scb.onclick=function(){fermerFen();APRES=apres||null;C.scanner(verifierQR)};
     var al=v.querySelector('#eps-code-aller');if(al)al.onclick=function(){fermerFen();C.ouvrir(o.s);rafraichir()};
     v.querySelector('#eps-code-non').onclick=fermerFen;
   }
+  function ouvrirSecours(c){var s=sto();s.cles=s.cles||{};if(!s.cles[c])s.cles[c]='secours';s.ouv=s.ouv||{};
+    s.ouv[c]={s:String(C.seance&&C.seance()),d:jour(),h:Date.now(),fin:finOuv(),secours:1};ecrire(K,s);rafraichir()}
   var APRES=null;
   /* Contrôle d'un QR scanné pour ouvrir la séance (appelé par le lecteur de l'appli, AVANT de traiter le QR).
      Lève une erreur au message clair : le lecteur l'affiche et continue de viser. */
@@ -197,7 +204,7 @@
 
   /* =====================================================================
      CÔTÉ PROF (v2 : plus de code affiché)
-     Le QR du jour porte toujours une séance : celle choisie aujourd'hui,
+     Le QR de démarrage porte toujours une séance : celle choisie aujourd'hui,
      sinon la suivante de la dernière ouverte, sinon la première.
      cj:await EPSCode.cjDuJour(app,classe,cle,defaut,ids)  (ids = séances possibles)
      EPSCode.preparer({app,classe,cle,seances:[{v,n}],titre,qr:async cj=>svg})
@@ -239,7 +246,7 @@
       var svg;try{svg=await o.qr(await cjPour(o.cle,o.classe,d,s))}catch(e){svg='<p style="color:#b91c1c">'+esc(e.message)+'</p>'}
       if(k!==n)return;z.innerHTML=svg;t.textContent=etiquette()}
     if(sel)sel.onchange=maj;dat.onchange=maj;v.querySelector('#eps-code-f').onclick=fermerFen;
-    v.querySelector('#eps-code-p').onclick=function(){imprimer('<h1 style="font-size:26px;margin:0 0 6px">'+esc(o.titre||'QR du jour')+' · '+esc(o.classe)+'</h1><p style="font-size:20px;margin:0 0 14px"><b>'+esc(etiquette())+'</b></p>'+z.innerHTML+'<p style="font-size:16px;margin-top:14px">Dans l’appli élève : scanne ce QR. Il n’ouvre la séance que ce jour-là, pendant 2 heures.</p>')};
+    v.querySelector('#eps-code-p').onclick=function(){imprimer('<h1 style="font-size:26px;margin:0 0 6px">'+esc(o.titre||'QR de démarrage')+' · '+esc(o.classe)+'</h1><p style="font-size:20px;margin:0 0 14px"><b>'+esc(etiquette())+'</b></p>'+z.innerHTML+'<p style="font-size:16px;margin-top:14px">Dans l’appli élève : scanne ce QR. Il n’ouvre la séance que ce jour-là, pendant 2 heures.</p>')};
     maj();
   }
   function imprimer(html){
