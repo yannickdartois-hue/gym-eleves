@@ -459,6 +459,7 @@ function recevoirClasse(o){
   if(window.EPSCode)EPSCode.memoriserCle(o.c,o.cc);
   if(window.EPSCode&&EPSCode.appliquerJour&&o.cj)EPSCode.appliquerJour(o.c,o.cj); // QR du jour : ouvre la séance sans taper le code
   ROOT.classes[o.c]=cfg;ecrireRoot();
+  if(window.EPSCode&&EPSCode.garderRelai&&o.cj&&!DEMO)EPSCode.garderRelai(o); /* relais du QR du jour */
   if(S&&(!S.classe||S.classe===o.c)){S.classe=o.c;S.cfg=JSON.parse(JSON.stringify(cfg));sauver()}
   rendre();
   return 'Classe '+o.c+' : '+cfg.eleves.length+' élèves.';
@@ -607,7 +608,7 @@ const LIBRE_GYM=['aide-ciblee','ajoutnom','atel','atelier','bienvenueok','boucle
 const nrmC=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 /* charte 7 septies : un carnet sans classe, ou écrite autrement (« 1g3 »), prend la classe du QR ; une autre classe reste refusée */
 function classeQR(o){if(!S||!o||o.t!=='C'||!o.c||S.classe===o.c)return;if(!S.classe||nrmC(S.classe)===nrmC(o.c)){S.classe=o.c;if(ROOT.groupes[ACTIF])ROOT.groupes[ACTIF].classe=o.c;ecrireRoot();sauver()}}
-if(window.EPSCode)EPSCode.eleve({app:'gye',qrApp:'GYM',cleObligatoire:true,zone:'#app',libre:LIBRE_GYM,
+if(window.EPSCode)EPSCode.eleve({qrRelai:async o=>GQR.svgQR(await GQR.encoder(o)),app:'gye',qrApp:'GYM',cleObligatoire:true,zone:'#app',libre:LIBRE_GYM,
   scanner:v=>GQR.scanner(async t=>{let o;try{o=await GQR.decoder(t)}catch(e){throw new Error('Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.')}classeQR(o);await v(o);return recevoirClasse(o)},{titre:'QR du jour',aide:'Visez le QR affiché par le professeur.'}),
   classe:()=>S?(S.classe||'—'):'',seance:()=>'G',seances:()=>['G'],nom:()=>'La séance du jour',ouvrir:()=>{},actif:()=>!!S&&!DEMO,demo:()=>DEMO});
 
