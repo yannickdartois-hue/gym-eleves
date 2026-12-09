@@ -1,17 +1,17 @@
 /* aide.js — mode d'emploi de l'appli élève de gymnastique (lu par eps-aide.js) */
 window.EPS_AIDE={appli:'Gymnastique · Élève',partageNote:'Juste après l’installation, <b>ouvre l’appli depuis son icône, avec le Wi-Fi, et touche « Télécharger les vidéos »</b> (environ 90 Mo) : sinon certaines vidéos ne se chargeront pas au gymnase.',bouton:false,publics:[
 {id:'eleve',titre:'Élève',chapitres:[
-{t:'📷 QR du jour (à chaque cours)',html:`<ul>
-<li><b>À chaque cours</b>, scanne le <b>QR du jour</b> affiché par le professeur (bandeau orange en haut de « Ma fiche »). Il ouvre la séance pendant 2 h (indispensable pour valider E un niveau ⚠️), met à jour la liste de la classe et tes P. Rien à taper.</li>
-<li>Le QR n’est demandé que pour les niveaux ⚠️ (ou tous, si ton professeur l’a choisi), au moment de valider E.</li>
-<li>QR refusé ? Lis le message : QR d’un autre jour (vérifie la date du téléphone), d’une autre classe ou abîmé. Demande le QR du jour à ton professeur.</li>
+{t:'📷 QR du professeur (facultatif)',html:`<ul>
+<li>Plus besoin de scanner un QR à chaque cours : toutes les saisies sont ouvertes.</li>
+<li>Le QR du professeur reste possible : il apporte la liste de la classe et les validations P données dans l’outil prof.</li>
+<li>Sans QR : en créant le groupe, écrivez votre classe (ex. 1G3), puis vos prénoms et noms.</li>
 </ul>`},
 
 {t:'Commencer (premier cours)',html:`<ol>
 <li><b>Avant tout, avec le Wi-Fi</b> : installe l’appli sur l’écran d’accueil, ouvre-la depuis son icône et touche <span class="bouton">⬇ Télécharger les vidéos</span> (environ 90 Mo). Sans ça, certaines vidéos ne se chargeront pas au gymnase. Tant qu’il en manque, un bandeau orange le rappelle sur l’accueil.</li>
-<li><span class="bouton">📷 QR du jour (prof)</span> : vise le QR que le professeur affiche. La liste de la classe arrive sur la tablette.</li>
+<li><span class="bouton">📷 Liste de la classe (facultatif)</span> : vise le QR que le professeur affiche. La liste de la classe arrive sur la tablette. Sans QR, écris ta classe et vos noms.</li>
 <li><span class="bouton">＋ Nouveau groupe</span> : choisis ta classe, puis un <b>code secret à 4 chiffres</b> (tapé deux fois). Retenez-le : il ouvre votre carnet à chaque cours. Un autre groupe ne peut pas le lire.</li>
-<li>Onglet <b>Groupe</b> : cochez vos noms dans la liste de la classe (2 à 8 élèves). Un nom manque ? Le professeur met la liste à jour, puis rescannez le QR du jour. Un nom écrit autrement que dans la liste est signalé sur « Ma fiche » : choisissez le bon, les validations sont gardées.</li>
+<li>Onglet <b>Groupe</b> : cochez vos noms dans la liste de la classe (2 à 8 élèves). Un nom manque ? Touchez « Écrire prénom et nom ». Un nom écrit autrement que dans la liste est signalé sur « Ma fiche » : choisissez le bon, les validations sont gardées.</li>
 <li><b>Ne rien perdre</b> : installez l’appli sur l’écran d’accueil, et envoyez la fiche au professeur à chaque fin de cours (un rappel s’affiche si des validations attendent depuis 15 min).</li>
 </ol><p class="astuce">Aux cours suivants : touche votre groupe sur l’accueil, puis le code. Le carnet se verrouille seul après 20 minutes sans toucher l’écran sur une tablette partagée, après 2 h sur un téléphone qui n’a que votre carnet.</p>`},
 {t:'Ma fiche : E et P',html:`<ul>
@@ -65,7 +65,7 @@ window.EPS_AIDE={appli:'Gymnastique · Élève',partageNote:'Juste après l’in
 {id:'prof',titre:'Professeur',chapitres:[
 {t:'Avant le premier cours',html:`<ol>
 <li>Outil prof → Réglages : importez la liste Pronote.</li>
-<li>Affichez le <b>QR du jour</b> de la classe : chaque tablette le scanne (accueil → « QR du jour »).</li>
+<li>Facultatif : affichez le QR de la classe pour envoyer la liste des élèves aux tablettes. Sinon, les élèves écrivent leur classe et leurs noms. La première validation P sur une tablette vous demande de choisir votre code (le même que dans l’outil prof).</li>
 <li>Si le gymnase n’a pas de Wi-Fi : demandez aux élèves, la veille et avec le Wi-Fi, de garder les vidéos des ateliers du jour (Accueil → Réglages : vidéos hors ligne ; 2 à 20 Mo par atelier, 87 Mo en tout).</li>
 </ol>`},
 {t:'Sur la tablette d’un groupe',html:`<ul>

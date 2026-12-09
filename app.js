@@ -74,6 +74,7 @@ async function nouveauGroupe(classe,code,lt){
   const id=uid(),sel=crypto.getRandomValues(new Uint8Array(16));
   ROOT.groupes[id]={classe:classe||'',noms:[],sel:b64(sel)};
   CLEF=await deriver(code,sel);ACTIF=id;S=vide();
+  if(classe&&!ROOT.classes[classe]){ROOT.classes[classe]={classe,eleves:[],lien:'',pk:'',barres:false,liaisons:false,tc:false};ecrireRoot()} /* 09/12/2026 : classe écrite à la main */
   if(classe&&ROOT.classes[classe]){S.classe=classe;S.cfg=JSON.parse(JSON.stringify(ROOT.classes[classe]))}
   S.lt=lt||'';if(lt)S.grp=+lt;S.tab='groupe';NAV=[];await enregistrer();
   try{localStorage.setItem('gym-bienvenue','1')}catch(e){}
@@ -111,10 +112,14 @@ async function validerCode(){
 /* ---------- Code du professeur (validation P) ---------- */
 // Le code n'est jamais écrit sur la tablette : seule son empreinte arrive par le QR du jour.
 async function empreinte(code){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gym-prof|'+code));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,24)}
-const pinProf=()=>(S&&S.cfg&&S.cfg.pin)||'';
+const pinProf=()=>(S&&S.cfg&&S.cfg.pin)||ROOT.pinProf||'';
 let PROF_CB=null,PROF_ESSAIS={n:0,t:0};
 function demanderProf(titre,cb){
-  if(!pinProf()){fen(`<h3>Validation professeur</h3><p>Le code du professeur n’est pas encore réglé sur cette tablette.</p><p class="small muted">Le professeur fait scanner le QR du jour (outil prof → Classes → QR du jour), puis ouvre de nouveau le carnet.</p><div class="rangee"><button class="bt noir" type="button" data-act="fermer">Compris</button></div>`);return}
+  if(!pinProf()){PROF_CB=cb;fen(`<h3>🔐 Code du professeur</h3><p>Premier passage du professeur sur cette tablette : <b>choisissez votre code</b> (4 à 8 chiffres, le même que dans l’outil prof). Il sera demandé pour chaque validation P.</p>
+    <input id="pin" class="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="Nouveau code du professeur">
+    <input id="pin2" class="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="Retaper le code" placeholder="Retaper le code" style="margin-top:8px">
+    <p id="pin-msg" class="small" style="min-height:1.4em;font-weight:700;color:var(--alerte)"></p>
+    <div class="rangee" style="justify-content:space-between"><button class="bt" type="button" data-act="fermer">Annuler</button><button class="bt prof" type="button" data-act="pinregle">Enregistrer et valider</button></div>`);return}
   PROF_CB=cb;
   fen(`<h3>🔐 ${esc(titre)}</h3><p class="small muted">Réservé au professeur.</p>
     <input id="pin" class="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="Code du professeur">
@@ -122,6 +127,9 @@ function demanderProf(titre,cb){
     <div class="rangee" style="justify-content:space-between"><button class="bt" type="button" data-act="fermer">Annuler</button><button class="bt prof" type="button" data-act="pinok">Valider</button></div>`);
   setTimeout(()=>{const i=$('#pin');if(i)i.focus()},50);
 }
+async function reglerPin(){const a=($('#pin').value||'').trim(),b=($('#pin2').value||'').trim(),m=$('#pin-msg');
+  if(!/^\d{4,8}$/.test(a)){m.textContent='4 à 8 chiffres.';return}if(a!==b){m.textContent='Les deux codes sont différents.';$('#pin2').value='';return}
+  ROOT.pinProf=await empreinte(a);ecrireRoot();const cb=PROF_CB;PROF_CB=null;fermer();toast('Code du professeur enregistré sur cette tablette.');if(cb)cb()}
 async function validerPin(){
   const i=$('#pin'),m=$('#pin-msg');
   if(PROF_ESSAIS.t>Date.now()){m.textContent='Attendez '+Math.ceil((PROF_ESSAIS.t-Date.now())/1000)+' s.';return}
@@ -175,8 +183,8 @@ function vBienvenue(){const inst=installee();
   <section class="carte etape"><h3>② Télécharger les vidéos</h3><p class="small">Sans ce téléchargement, <b>certaines vidéos ne se chargeront pas au gymnase</b>. Restez sur cet écran jusqu’à la fin.</p>
    ${inst?'':'<p class="small alerte">Faites-le <b>après</b> l’installation, dans l’appli ouverte depuis son icône : ce qui est téléchargé dans Safari n’est pas gardé par l’icône.</p>'}
    <div id="bandhl">${bandeauHLtxt()}</div></section>
-  ${(C=>`<section class="carte etape ${C.length?'faite':''}"><h3>③ Scanner le QR du jour ${C.length?'✓':''}</h3>${C.length?`<p class="small">Classe reçue : <b>${C.map(esc).join(', ')}</b>.</p>`:'<p class="small">Le professeur l’affiche au tableau ou sur l’affiche du premier cours.</p>'}<div class="rangee"><button class="bt ${C.length?'':'act'}" type="button" data-act="scanclasse">📷 ${C.length?'Scanner une autre classe':'Scanner le QR du jour'}</button></div></section>`)(Object.keys(ROOT.classes))}
-  <section class="carte etape"><h3>④ Créer notre groupe</h3><p class="small">Numéro du groupe, code secret à 4 chiffres, puis vous cochez vos noms dans la liste.</p><div class="rangee"><button class="bt ${Object.keys(ROOT.classes).length?'act':''}" type="button" data-act="nouveau">＋ Créer notre groupe</button></div></section>
+  ${(C=>`<section class="carte etape ${C.length?'faite':''}"><h3>③ Liste de la classe (facultatif) ${C.length?'✓':''}</h3>${C.length?`<p class="small">Classe reçue : <b>${C.map(esc).join(', ')}</b>.</p>`:'<p class="small">Pas obligatoire : sans QR, vous écrivez votre classe et vos noms en créant le groupe.</p>'}<div class="rangee"><button class="bt" type="button" data-act="scanclasse">📷 Scanner le QR du professeur</button></div></section>`)(Object.keys(ROOT.classes))}
+  <section class="carte etape"><h3>④ Créer notre groupe</h3><p class="small">Classe, numéro du groupe, code secret à 4 chiffres, puis vos noms.</p><div class="rangee"><button class="bt act" type="button" data-act="nouveau">＋ Créer notre groupe</button></div></section>
   <div class="rangee" style="margin-top:14px"><button class="bt" type="button" data-act="bienvenueok">Passer : nous avons déjà un groupe</button></div>
   ${carteDemo()}`}
 /* Plusieurs groupes sur le même appareil : une couleur différente par groupe (toujours la même pour un groupe donné) */
@@ -188,7 +196,7 @@ function vAccueil(){
   /* v1.27 : accueil allégé — le groupe en premier, en grand et en couleur ; « Nouveau groupe » replié ; démo en petit
      (les ateliers restent dans l'onglet « Apprendre » en bas ; message des vidéos seulement s'il en manque) */
   const tous=[...new Set(Object.values(GYM.fiches).flatMap(f=>f.vid.map(v=>v[0])))],manque=tous.some(f=>!HL.has(f));
-  const nouveau=`<div class="rangee"><button class="bt act" type="button" data-act="nouveau">＋ Créer notre groupe</button><button class="bt" type="button" data-act="scanclasse">📷 QR du jour (prof)</button></div>`;
+  const nouveau=`<div class="rangee"><button class="bt act" type="button" data-act="nouveau">＋ Créer notre groupe</button><button class="bt" type="button" data-act="scanclasse">📷 Liste de la classe (facultatif)</button></div>`;
   return `<h2>${G.length?'Ton groupe':'Bonjour !'}</h2>${manque?bandeauHL():''}
   ${G.length?G.map(([id,g])=>`<button class="acc-g" type="button" style="background:${coulG(id)}" data-act="ouvrir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${g.lt?'Groupe '+esc(g.lt)+' · ':''}${esc(g.noms&&g.noms.length?g.noms.join(', '):'Groupe sans élève')}</span><span class="acc-cl">${esc(g.classe||'classe ?')}</span>${g.aEnvoyer?'<span class="acc-ne">⚠ à envoyer</span>':''}</button>`).join('')
     +`<details class="carte acc-nouveau"><summary>＋ Nouveau groupe</summary>${nouveau}</details>`
@@ -207,11 +215,11 @@ function vGroupe(){
   const C=S.cfg;
   return `<h2>Notre groupe${S.lt?' · '+esc(S.lt):''}</h2>
   <section class="carte"><p class="small muted">${S.classe?'Classe <b>'+esc(S.classe)+'</b>':'Classe non choisie'}${C&&C.eleves&&C.eleves.length?' · liste du professeur reçue':''}</p>
-  ${S.eleves.length?S.eleves.map(e=>`<div style="border-top:1px solid var(--trait);padding:10px 0"><b>${esc(e.nom)}</b></div>`).join('')+`<details class="modg"><summary>Modifier le groupe</summary>${S.eleves.map((e,i)=>`<div class="rangee" style="justify-content:space-between;padding:6px 0"><span>${esc(e.nom)}</span><button class="bt mini danger" type="button" data-act="retirer" data-v="${i}">Retirer</button></div>`).join('')}</details>`:'<p>Ajoutez les élèves du groupe (2 à 8) en les choisissant dans la liste de la classe. Un nom manque ? Le professeur met la liste à jour, puis rescannez le QR du jour.</p>'}
-  ${S.eleves.length<MAX_GROUPE?`<div class="rangee" style="margin-top:10px">${C&&C.eleves&&C.eleves.length?'<button class="bt act" type="button" data-act="choisirnoms">＋ Choisir dans la liste de la classe</button>':''}${C&&C.eleves&&C.eleves.length?'':'<button class="bt" type="button" data-act="ajoutnom">＋ Écrire prénom et nom</button>'}</div>`:''}
+  ${S.eleves.length?S.eleves.map(e=>`<div style="border-top:1px solid var(--trait);padding:10px 0"><b>${esc(e.nom)}</b></div>`).join('')+`<details class="modg"><summary>Modifier le groupe</summary>${S.eleves.map((e,i)=>`<div class="rangee" style="justify-content:space-between;padding:6px 0"><span>${esc(e.nom)}</span><button class="bt mini danger" type="button" data-act="retirer" data-v="${i}">Retirer</button></div>`).join('')}</details>`:'<p>Ajoutez les élèves du groupe (2 à 8) en les choisissant dans la liste de la classe. Un nom manque ? Écrivez son prénom et son nom.</p>'}
+  ${S.eleves.length<MAX_GROUPE?`<div class="rangee" style="margin-top:10px">${C&&C.eleves&&C.eleves.length?'<button class="bt act" type="button" data-act="choisirnoms">＋ Choisir dans la liste de la classe</button>':''}<button class="bt" type="button" data-act="ajoutnom">＋ Écrire prénom et nom</button></div>`:''}
   </section>
   <section class="carte"><h3>Numéro du groupe ${S.lt?'· '+esc(S.lt):''}</h3><p class="small muted">Celui que le professeur vous donne pour la rotation des ateliers.</p>${choixLettre(S.lt||'',S.classe).replace('class="qui lettres"','class="qui lettres" data-groupe="1"')}</section>
-  <section class="carte"><h3>Classe</h3><p class="small muted">Le QR du jour (affiché par le professeur) donne la liste des élèves et le code de validation du professeur.</p><button class="bt" type="button" data-act="scanclasse">📷 Scanner le QR du jour</button></section>
+  <section class="carte"><h3>Classe</h3><p class="small muted">Facultatif : le QR du professeur apporte la liste de la classe et ses validations P.</p><button class="bt" type="button" data-act="scanclasse">📷 Scanner le QR du professeur</button></section>
   <section class="carte"><h3>Fin d’année ou erreur</h3><button class="bt danger" type="button" data-act="suppgroupe">Supprimer ce groupe de la tablette</button></section>`;
 }
 function puces(id,a){return `<div class="etat-at">${NIVS.map(n=>{const s=etat(id,a+n);return `<i class="${s}">${n}</i>`}).join('')}</div>`}
@@ -239,7 +247,7 @@ function vFiche(){
   if(!S.eleves.length)return sansClasse()+`<h2>Ma fiche</h2><p class="carte">Ajoutez d’abord les élèves du groupe (onglet Groupe).</p>`;
   const E=elv(),pre=esc(prenom(E.nom));
   const B=GYM.bonus.filter(b=>(b.id==='barres'&&barresVisibles())||(b.id==='liaisons'&&liaisonsVisibles()));
-  return sansClasse()+bandeauJour()+`<p class="leg">Fiche de :</p><div class="qui quif">${S.eleves.map((e,i)=>`<button type="button" class="${i===S.cur?'ici':''}" data-act="qui" data-v="${i}">${esc(court(e.nom))}</button>`).join('')}</div>
+  return sansClasse()+`<p class="leg">Fiche de :</p><div class="qui quif">${S.eleves.map((e,i)=>`<button type="button" class="${i===S.cur?'ici':''}" data-act="qui" data-v="${i}">${esc(court(e.nom))}</button>`).join('')}</div>
 <h2>Fiche de ${esc(court(E.nom))}</h2>
   <p class="leg">Niveaux de <b>${pre}</b> · plein = validé par le prof (P) · rayé = validé par un camarade (E)</p>
   <div class="ats">${GYM.ateliers.map(a=>`<button class="atb" type="button" data-act="atel" data-v="${a.n}" style="--c:${COUL[a.n]}"><span class="atn">${esc(a.nom)}</span>${jauge(E.id,a)}</button>`).join('')}
@@ -505,14 +513,15 @@ document.addEventListener('click',async ev=>{
     case 'ouvrir':demanderCode('Carnet de '+(ROOT.groupes[v].noms||[]).join(', '),'Code secret du groupe (4 chiffres).',c=>ouvrir(v,c));break;
     case 'nouveau':{
       const C=Object.keys(ROOT.classes).sort();
-      fen(`<h3>Nouveau groupe</h3><p class="small muted">Choisissez votre classe (elle apparaît quand le professeur a fait scanner son QR).</p>
-      ${C.length?`<select id="nv-cl">${C.map(c=>`<option>${esc(c)}</option>`).join('')}</select>`:'<p class="alerte small">Aucune classe sur cette tablette : scannez d’abord le QR du jour du professeur, sinon votre groupe ne sera pas rangé dans votre classe chez le professeur.</p><div class="rangee"><button class="bt act" type="button" data-act="scanclasse">📷 Scanner le QR du jour</button></div>'}
+      fen(`<h3>Nouveau groupe</h3><p class="small"><b>Votre classe</b></p>
+      ${C.length?`<select id="nv-cl">${C.map(c=>`<option>${esc(c)}</option>`).join('')}<option value="">Autre classe…</option></select>`:''}
+      <input id="nv-cl2" type="text" autocomplete="off" autocapitalize="characters" placeholder="Classe, ex. 1G3" aria-label="Classe" style="margin-top:6px${C.length?';display:none':''}">
       <p class="small" style="margin-top:12px"><b>Numéro du groupe</b> (celui que donne le professeur pour la rotation des ateliers)</p>${choixLettre('',C[0]||'')}
-      <div class="rangee" style="margin-top:12px;justify-content:space-between"><button class="bt" type="button" data-act="fermer">Annuler</button>${C.length||DEMO?'<button class="bt act" type="button" data-act="nvsuite">Choisir notre code</button>':''}</div>`);break}
+      <div class="rangee" style="margin-top:12px;justify-content:space-between"><button class="bt" type="button" data-act="fermer">Annuler</button><button class="bt act" type="button" data-act="nvsuite">Choisir notre code</button></div>`);break}
     case 'rattacher':{const c=$('#rat-cl')&&$('#rat-cl').value;if(!c)return;S.classe=c;S.cfg=JSON.parse(JSON.stringify(ROOT.classes[c]));if(ROOT.groupes[ACTIF])ROOT.groupes[ACTIF].classe=c;sauver();ecrireRoot();toast('Groupe rangé dans la classe '+c+'.');rendre();break}
     case 'install':{instMarquer(v,b.dataset.x==='1');const y=window.scrollY;rendre();window.scrollTo(0,y);break}
     case 'lettre':{const box=b.closest('.lettres');box.querySelectorAll('button').forEach(x=>x.classList.toggle('ici',x===b));if(S&&box.dataset.groupe){S.lt=v;S.grp=+v;sauver();toast('Groupe '+v+'.');rendre()}break}
-    case 'nvsuite':{const s=$('#nv-cl'),cl=s?s.value:'';if(!cl&&!DEMO){toast('Scannez d’abord le QR du jour du professeur.');return} /* v1.1 : plus de groupe sans classe */const lt=(document.querySelector('.lettres .ici')||{}).dataset;const L0=lt?lt.v:'';demanderCode('Code secret du groupe','Choisissez 4 chiffres et retenez-les : ils seront demandés à chaque cours. Un autre groupe ne pourra pas ouvrir votre carnet.',c=>nouveauGroupe(cl,c,L0),true);break}
+    case 'nvsuite':{const s=$('#nv-cl'),t=$('#nv-cl2'),cl=(s&&s.value)||(t?t.value.trim().toUpperCase().replace(/\s+/g,''):'');if(!cl&&!DEMO){toast('Écrivez votre classe (ex. 1G3).');if(t){t.style.display='';t.focus()}return} /* 09/12/2026 : classe choisie ou écrite, sans QR */const lt=(document.querySelector('.lettres .ici')||{}).dataset;const L0=lt?lt.v:'';demanderCode('Code secret du groupe','Choisissez 4 chiffres et retenez-les : ils seront demandés à chaque cours. Un autre groupe ne pourra pas ouvrir votre carnet.',c=>nouveauGroupe(cl,c,L0),true);break}
     case 'codeok':validerCode();break;
     case 'codeoubli':fen(`<h3>Code oublié</h3><p>Ce carnet est trop ancien pour que le professeur retrouve le code. Voici quoi faire :</p><ol class="small"><li><b>Créez un nouveau groupe</b> avec un nouveau code : notez-le.</li><li><b>Scannez le QR du jour</b> du professeur dans ce nouveau groupe : à l’avenir, il pourra retrouver votre code.</li><li><b>Prévenez le professeur</b> : vos validations envoyées sont chez lui, il peut vous redonner vos niveaux.</li></ol><div class="rangee"><button class="bt noir" type="button" data-act="fermer">Compris</button></div>`);break;
     case 'verrou':if(DEMO){quitterDemo();fermer();rendre();break}await verrouiller();fermer();VUE='accueil';rendre();break;
@@ -549,7 +558,7 @@ document.addEventListener('click',async ev=>{
     case 'valE':{
       if(!DEMO&&S.exige!==new Date().toDateString()){fen(`<h3>⚠️ La gym est une activité exigeante</h3><p>On ne valide que ce qui est <b>parfait</b> et <b>identique à la vidéo</b> : un seul critère raté, et on recommence.</p><p class="small">« Simple et correct vaut mieux que difficile et incorrect. » Le professeur contrôle les validations, et peut les annuler.</p><div class="rangee"><button class="bt act" type="button" data-act="exigeok" data-v="${v}">J’ai compris, on est exigeants</button><button class="bt" type="button" data-act="fermer">On recommence d’abord</button></div>`);return}
       // Niveaux ⚠️ (ou tous si le prof l’a choisi pour la classe) : validation E seulement en cours (QR du jour du professeur, eps-code.js).
-      if(window.EPSCode&&(niveau(v).prof||(S.cfg&&S.cfg.tc))&&EPSCode.etat()==='fermee'){const k=v;EPSCode.exiger(()=>{const b=document.querySelector('[data-act="valE"][data-v="'+k+'"]');if(b)b.click()});return}
+      /* 09/12/2026 : plus de verrou « QR du jour » (l'appli ne sert qu'en cours, sur les tablettes du lycée) */
       const coches=[...document.querySelectorAll('[data-cr]')];
       if(coches.some(c=>!c.checked)){toast('Toutes les cases doivent être cochées : sinon, on recommence !');return}
       const autres=S.eleves.filter(x=>x.id!==elv().id);
@@ -557,10 +566,13 @@ document.addEventListener('click',async ev=>{
       const obs=S.eleves.find(x=>x.id===OBS);
       maj(elv().id,v,x=>{x.e={t:Date.now(),par:obs?obs.nom:'?'}});toast('Niveau '+v[1]+' validé E. Le niveau suivant est ouvert.');rendre();break}
     case 'montrer':montrerDemande(v,b.dataset.x||'p');break;
+    case 'pcode':{const k=v,x=b.dataset.x||'p',E=elv();fermer();demanderProf(x==='d'?'Ouvrir le niveau '+k[1]:'Validation P · '+court(E.nom)+' · '+k,()=>{const t=Date.now();
+      maj(E.id,k,y=>{if(x==='d')y.deb={t};else{y.p={t};if(!y.e)y.e={t,par:'professeur'}}});sauver();toast(x==='d'?'Niveau '+k[1]+' ouvert ✔':'Validé P ✔ · '+court(E.nom)+' · '+k);rendre();if(x!=='d')tampon(k,E.nom)});break} /* 09/12/2026 : validation P sans QR */
     case 'scanP':GQR.scanner(async t=>recevoirReponse(await GQR.decoder(t)),{titre:'Réponse du professeur',aide:'Vise le QR affiché sur l’iPad du professeur.'});break;
     case 'demoP':{const k=v,x=b.dataset.x;maj(elv().id,k,y=>{if(x==='d')y.deb={t:Date.now()};else{y.p={t:Date.now()};if(!y.e)y.e={t:Date.now(),par:'professeur'}}});fermer();if(x!=='d')setTimeout(()=>tampon(k,elv().nom),100);toast(x==='d'?'Niveau ouvert (démo).':'Validé P ✔ (démo)');rendre();break}
     case 'annulerE':maj(elv().id,v,x=>{delete x.e});rendre();break;
     case 'pinok':validerPin();break;
+    case 'pinregle':reglerPin();break;
     case 'qr':montrerQR();break;
     case 'qrfait':fermer();marquerEnvoye();break;
     case 'qrprec':if(QRG&&QRG.i>0){QRG.i--;dessinerQR()}break;
@@ -599,7 +611,8 @@ async function montrerDemande(k,x){
   fen(`<h3>${x==='d'?'Ouvrir le niveau':'Validation P'} · ${esc(court(E.nom))} · ${k}</h3>
     <p class="small">1. Le professeur scanne ce QR avec son iPad et regarde l’élément.<br>2. Ensuite, touche « Scanner la réponse du prof » pour voir le ${x==='d'?'niveau ouvert':'P'} ici.</p>
     <div class="qrbox" style="background:#fff;padding:10px;border-radius:12px">${svg}</div>
-    <p class="small muted">Le prof n’a pas le temps de montrer sa réponse ? Pas grave : c’est enregistré chez lui et ça arrivera avec le QR du jour.</p>
+    <p class="small muted">Plus simple : le professeur valide ici, sur la tablette, avec son code.</p>
+    <div class="rangee"><button class="bt prof" type="button" data-act="pcode" data-v="${k}" data-x="${x}">🔐 Le professeur valide ici (code)</button></div>
     <div class="rangee" style="justify-content:space-between;margin-top:10px"><button class="bt" type="button" data-act="fermer">Fermer</button>
     ${DEMO?`<button class="bt prof" type="button" data-act="demoP" data-v="${k}" data-x="${x}">Démo : simuler le prof</button>`:`<button class="bt prof" type="button" data-act="scanP">📷 Scanner la réponse du prof</button>`}</div>`);
 }
@@ -607,7 +620,7 @@ async function recevoirReponse(o){
   if(o.t!=='P')throw new Error('Ce n’est pas la réponse du professeur.');
   if(!S)throw new Error('Ouvre d’abord le carnet du groupe.');
   const pk=S.cfg&&S.cfg.pk;
-  if(!pk)throw new Error('Il faut d’abord scanner le QR du jour (professeur).');
+  if(!pk)throw new Error('Cette tablette n’a pas reçu le QR du professeur : touchez « Le professeur valide ici (code) ».');
   if(o.c!==S.classe)throw new Error('Ce QR concerne la classe '+o.c+'.');
   const deb=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
   const cle=await crypto.subtle.importKey('raw',deb(pk),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
@@ -619,3 +632,6 @@ async function recevoirReponse(o){
   setTimeout(()=>{fermer();toast(o.x==='d'?'Niveau '+o.k[1]+' ouvert ✔':'Validé P ✔ · '+court(E.nom)+' · '+o.k);rendre();if(o.x!=='d')tampon(o.k,E.nom)},300);
   return o.x==='d'?'Niveau ouvert.':'Validé P ✔';
 }
+
+/* 09/12/2026 : « Autre classe… » fait apparaître la case pour l'écrire */
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='nv-cl'){const t=document.getElementById('nv-cl2');if(t){t.style.display=e.target.value?'none':'';if(!e.target.value)t.focus()}}});
