@@ -114,14 +114,11 @@ async function validerCode(){
 /* ---------- Code du professeur (validation P) ---------- */
 // Le code n'est jamais écrit sur la tablette : seule son empreinte arrive par le QR du jour.
 async function empreinte(code){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gym-prof|'+code));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,24)}
-const pinProf=()=>(S&&S.cfg&&S.cfg.pin)||ROOT.pinProf||'';
+const pinProf=()=>(S&&S.cfg&&S.cfg.pin)||''; /* 09/12/2026 : un code choisi sur la tablette (v2.0 à v2.2) n'est plus accepté */
 let PROF_CB=null,PROF_ESSAIS={n:0,t:0};
 function demanderProf(titre,cb){
-  if(!pinProf()){PROF_CB=cb;fen(`<h3>🔐 Code du professeur</h3><p>Premier passage du professeur sur cette tablette : <b>choisissez votre code</b> (4 à 8 chiffres, le même que dans l’outil prof). Il sera demandé pour chaque validation P.</p>
-    <input id="pin" class="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="Nouveau code du professeur">
-    <input id="pin2" class="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="Retaper le code" placeholder="Retaper le code" style="margin-top:8px">
-    <p id="pin-msg" class="small" style="min-height:1.4em;font-weight:700;color:var(--alerte)"></p>
-    <div class="rangee" style="justify-content:space-between"><button class="bt" type="button" data-act="fermer">Annuler</button><button class="bt prof" type="button" data-act="pinregle">Enregistrer et valider</button></div>`);return}
+  /* 09/12/2026 : le code du prof arrive avec le QR du jour (réglé dans l'outil prof) ; plus de code choisi sur la tablette */
+  if(!pinProf()&&!(window.EPSCode&&EPSCode.codeProf&&EPSCode.codeProf.existe())){fen(`<h3>🔐 Code du professeur</h3><p>Le code du professeur n’est pas encore sur cette tablette. Il arrive avec le <b>QR du jour</b> : scannez-le une fois, puis recommencez.</p><div class="rangee"><button class="bt noir" type="button" data-act="fermer">Compris</button></div>`);return}
   PROF_CB=cb;
   fen(`<h3>🔐 ${esc(titre)}</h3><p class="small muted">Réservé au professeur.</p>
     <input id="pin" class="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="Code du professeur">
@@ -135,7 +132,8 @@ async function reglerPin(){const a=($('#pin').value||'').trim(),b=($('#pin2').va
 async function validerPin(){
   const i=$('#pin'),m=$('#pin-msg');
   if(PROF_ESSAIS.t>Date.now()){m.textContent='Attendez '+Math.ceil((PROF_ESSAIS.t-Date.now())/1000)+' s.';return}
-  if(await empreinte((i.value||'').trim())!==pinProf()){PROF_ESSAIS.n++;if(PROF_ESSAIS.n>=3)PROF_ESSAIS.t=Date.now()+60000;i.value='';m.textContent='Code faux.';return}
+  const cv=(i.value||'').trim(),bon=(pinProf()&&await empreinte(cv)===pinProf())||(window.EPSCode&&EPSCode.codeProf&&await EPSCode.codeProf.verifier(cv));
+  if(!bon){PROF_ESSAIS.n++;if(PROF_ESSAIS.n>=3)PROF_ESSAIS.t=Date.now()+60000;i.value='';m.textContent='Code faux.';return}
   PROF_ESSAIS={n:0,t:0};const cb=PROF_CB;PROF_CB=null;fermer();cb();
 }
 
@@ -611,8 +609,7 @@ const nrmC=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function classeQR(o){if(!S||!o||o.t!=='C'||!o.c||S.classe===o.c)return;if(!S.classe||nrmC(S.classe)===nrmC(o.c)){S.classe=o.c;if(ROOT.groupes[ACTIF])ROOT.groupes[ACTIF].classe=o.c;ecrireRoot();sauver()}}
 if(window.EPSCode)EPSCode.eleve({app:'gye',qrApp:'GYM',cleObligatoire:true,zone:'#app',libre:LIBRE_GYM,
   scanner:v=>GQR.scanner(async t=>{let o;try{o=await GQR.decoder(t)}catch(e){throw new Error('Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.')}classeQR(o);await v(o);return recevoirClasse(o)},{titre:'QR du jour',aide:'Visez le QR affiché par le professeur.'}),
-  classe:()=>S?(S.classe||'—'):'',seance:()=>'G',seances:()=>['G'],nom:()=>'La séance du jour',ouvrir:()=>{},actif:()=>!!S&&!DEMO,demo:()=>DEMO,
-  secours:ok=>demanderProf('Ouvrir la séance du jour',ok)});
+  classe:()=>S?(S.classe||'—'):'',seance:()=>'G',seances:()=>['G'],nom:()=>'La séance du jour',ouvrir:()=>{},actif:()=>!!S&&!DEMO,demo:()=>DEMO});
 
 /* ---------- Validation P par QR signé (le code du prof n’est plus tapé sur les téléphones) ----------
    1. « Montrer au professeur » : QR de demande (t:'V').  2. Le prof le scanne et valide dans son outil.
