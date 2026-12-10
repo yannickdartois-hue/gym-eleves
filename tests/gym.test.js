@@ -139,8 +139,8 @@ function verif(nom,cond,info){if(cond){ok++;console.log('✓ '+nom)}else{ko++;co
   /* ---------- 9. v1.1 : identités sûres, validations jamais perdues ---------- */
   const N=await page('/gym-eleves/');
   const fi=await N.evaluate(async q=>{const r={};document.body.insertAdjacentHTML('beforeend','<button id="nv" data-act="nouveau">n</button>');document.getElementById('nv').click();
-    r.sansClasse=!!document.querySelector('#nv-cl2')&&!!document.querySelector('[data-act="nvsuite"]'); /* v2.0 : sans QR, la classe s'écrit */fermer();
-    recevoirClasse(await GQR.decoder(q));document.getElementById('nv').click();r.pasAutre=[...document.querySelectorAll('#nv-cl option')].some(o=>o.value==='');fermer();
+    r.sansClasse=!document.querySelector('#nv-cl2')&&!!document.querySelector('[data-act="nvsuite"]'); /* 11/12/2026 : sans QR, plus de classe tapée : le 1er QR du jour la donne */fermer();
+    recevoirClasse(await GQR.decoder(q));document.getElementById('nv').click();r.pasAutre=![...document.querySelectorAll('#nv-cl option')].some(o=>o.value==='');fermer();
     await nouveauGroupe('1T9','4321');S.eleves=[{id:'a',nom:'MARTIN Hugo'},{id:'z',nom:'Lea'}];maj('z','2B',x=>{x.e={t:Date.now(),par:'MARTIN Hugo'}});await enregistrer();
     S.tab='groupe';rendre();r.pasSaisie=!!document.querySelector('#app [data-act="ajoutnom"]');
     S.tab='fiche';rendre();r.inst=!!document.querySelector('.fia-inst');r.bandeau=!!document.querySelector('.fia-noms');
@@ -148,7 +148,7 @@ function verif(nom,cond,info){if(cond){ok++;console.log('✓ '+nom)}else{ko++;co
     r.renom=S.eleves[1].nom==='DURAND Léa'&&!!S.val.z['2B']&&!document.querySelector('.fia-noms');
     r.pasRappel=!document.querySelector('.fia-envoi');S.nonEnv0=Date.now()-16*60000;rendre();r.rappel=!!document.querySelector('.fia-envoi');
     document.querySelector('#haut [data-act="verrou"],[data-act="verrou"]').click();r.verrou=/pas encore envoyées/.test(($('#modal')||{}).innerText||'');return r},qrC);
-  verif('v2.0 : groupe possible sans QR (classe écrite), « Autre classe… » proposé',fi.sansClasse&&fi.pasAutre,JSON.stringify(fi));
+  verif('11/12/2026 : groupe possible sans QR, sans classe tapée ni « Autre classe… »',fi.sansClasse&&fi.pasAutre,JSON.stringify(fi));
   verif('v2.0 : un nom peut s’écrire même quand la liste existe',fi.pasSaisie);
   verif('v1.1 : nom hors liste signalé, corrigé, validations gardées',fi.bandeau&&fi.propose==='DURAND Léa'&&fi.renom,JSON.stringify(fi));
   verif('v1.1 : bandeau « appli pas installée »',fi.inst);
