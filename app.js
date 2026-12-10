@@ -51,7 +51,7 @@ async function enregistrer(){
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},CLEF,new TextEncoder().encode(JSON.stringify(S)));
   Object.assign(g,{classe:S.classe,lt:S.lt||'',noms:S.eleves.map(e=>prenom(e.nom)),iv:b64(iv),data:b64(ct),vu:Date.now(),aEnvoyer:aEnvoyer()});
-  ecrireRoot();
+  ecrireRoot();try{window.EPSCours&&EPSCours.enregistre()}catch(e){}
 }
 async function ouvrir(id,code){
   const g=ROOT.groupes[id];
