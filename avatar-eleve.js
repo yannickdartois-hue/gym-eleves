@@ -25,7 +25,7 @@ function carte(E){const st=stats(E.id),id=choix(E),a=A.parId[id];
   const grandir=st.f<2?`<br>Pour grandir : un niveau <b>${st.f===0?'C':'E'}</b> validé par le professeur.`:'';
   /* v1.32 : carte compacte (la liste des ateliers reste visible dès l'ouverture) ; le détail est dans « Changer » */
   return `<section class="carte gav-carte gav-c1"><div class="gav-fig">${A.svg(id,st.f,{px:56})}</div>
-  <div class="gav-txt"><span><b>${esc(a.n)}</b> · ${st.n} niveau${st.n>1?'x':''}</span><small>${st.nb>=A.AV.length?'Tous débloqués !':`Encore ${reste(st.n)} niveau${reste(st.n)>1?'x':''} pour le suivant`}</small></div>
+  <div class="gav-txt"><span>Ton personnage : <b>${esc(a.n)}</b> · ${st.n} niveau${st.n>1?'x':''}</span><small>${st.nb>=A.AV.length?'Tous débloqués !':`Encore ${reste(st.n)} niveau${reste(st.n)>1?'x':''} pour le suivant`}</small></div>
   <button class="bt mini" type="button" data-act="gavchoix">Changer</button></section>`}
 const vF=vFiche;
 window.vFiche=function(){let h=vF();if(!S||!S.eleves.length)return h;const E=elv();

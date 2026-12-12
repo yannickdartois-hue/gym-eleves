@@ -96,7 +96,7 @@ input.code{font:800 34px/1 var(--d);letter-spacing:.4em;text-align:center}
 .video{position:relative;background:#000;border-radius:14px;overflow:hidden;margin:8px 0}
 .video video{display:block;width:100%;max-height:62vh;background:#000}
 .video .leg{position:absolute;left:0;right:0;top:0;padding:6px 10px;background:linear-gradient(#000a,#0000);color:#fff;font-weight:700;font-size:15px;pointer-events:none}
-.ralenti{display:flex;gap:6px;margin-top:-2px;margin-bottom:6px}
+.ralenti{display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px;margin-bottom:6px}   /* v2.76 : passe à la ligne sur téléphone (« −1 s » était coupé) */
 .ralenti button{min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--trait);background:var(--craie);font-weight:700;font-size:16px}
 .ralenti button.ici{background:var(--encre);color:var(--sur-encre);border-color:var(--encre)}
 ol.cons{margin:4px 0;padding-left:26px}ol.cons li{margin:6px 0}
