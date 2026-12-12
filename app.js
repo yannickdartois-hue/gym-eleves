@@ -220,7 +220,7 @@ function vGroupe(){
   </section>
   <section class="carte"><h3>Numéro du groupe ${S.lt?'· '+esc(S.lt):''}</h3><p class="small muted">Celui que le professeur vous donne pour la rotation des ateliers.</p>${choixLettre(S.lt||'',S.classe).replace('class="qui lettres"','class="qui lettres" data-groupe="1"')}</section>
   <section class="carte"><h3>Classe</h3><p class="small muted">Facultatif : le QR du professeur apporte la liste de la classe et ses validations P.</p><button class="bt" type="button" data-act="scanclasse">📷 Scanner le QR du professeur</button></section>
-  <section class="carte"><h3>Fin d’année ou erreur</h3><button class="bt danger" type="button" data-act="suppgroupe">Supprimer ce groupe de la tablette</button></section>`;
+  <section class="carte"><h3>Fin d’année ou erreur</h3><button class="bt danger" type="button" data-act="suppgroupe">🔐 Supprimer ce groupe de la tablette</button></section>`;
 }
 function puces(id,a){return `<div class="etat-at">${NIVS.map(n=>{const s=etat(id,a+n);return `<i class="${s}">${n}</i>`}).join('')}</div>`}
 /* Groupe sans classe : bandeau pour le rattacher (sinon il arrive isolé chez le prof et le QR du jour ne s'applique pas) */
@@ -544,7 +544,7 @@ document.addEventListener('click',async ev=>{
       S.eleves.push({id:uid(),nom:n});fermer();sauver();rendre();break}
     case 'retirer':{const e=S.eleves[+v];fen(`<h3>Retirer ${esc(e.nom)} ?</h3><p class="small">Ses validations sur cette tablette seront effacées (celles déjà envoyées restent chez le professeur).</p><div class="rangee" style="justify-content:space-between"><button class="bt" type="button" data-act="fermer">Annuler</button><button class="bt danger" type="button" data-act="retirer-ok" data-v="${v}">Retirer</button></div>`);break}
     case 'retirer-ok':{const e=S.eleves.splice(+v,1)[0];delete S.val[e.id];S.cur=0;fermer();sauver();rendre();break}
-    case 'suppgroupe':fen(`<h3>Supprimer ce groupe ?</h3><p class="small">Pensez à envoyer la fiche au professeur avant.</p><div class="rangee" style="justify-content:space-between"><button class="bt" type="button" data-act="fermer">Annuler</button><button class="bt danger" type="button" data-act="supp-ok">Supprimer</button></div>`);break;
+    case 'suppgroupe':/* v2.77 : réservé au professeur (avant : simple confirmation, un élève pouvait effacer le carnet d'un autre groupe) */demanderProf('Supprimer ce groupe',()=>fen(`<h3>Supprimer ce groupe ?</h3><p class="small">Pensez à envoyer la fiche au professeur avant.</p><div class="rangee" style="justify-content:space-between"><button class="bt" type="button" data-act="fermer">Annuler</button><button class="bt danger" type="button" data-act="supp-ok">Supprimer</button></div>`));break;
     case 'supp-ok':delete ROOT.groupes[ACTIF];S=null;ACTIF=null;CLEF=null;ecrireRoot();fermer();VUE='accueil';rendre();break;
     case 'qui':{S.cur=+v;OBS=null;sauver();rendre();const z=document.querySelector('.quiniv');if(z)z.scrollIntoView({block:'start'});break}
     case 'atelier':aller({v:'atelier',a:+v});break;
