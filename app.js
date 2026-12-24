@@ -387,12 +387,11 @@ function vBonus(id){
 function vInfo(x){
   if(x==='securite'){const s=GYM.securite;return `<h2>🛡️ Sécurité</h2>
     <section class="carte"><h3>À chaque passage</h3><ul>${s.regles.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></section>
-    <section class="carte"><h3>Parade et aide</h3><p>${esc(s.parade)}</p><p>${esc(s.aide)}</p><h4>Bien parer</h4><ul>${s.crit.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>${s.img.map(i=>`<img src="img/${i}" alt="" style="max-height:140px">`).join('')}</section>
+    <section class="carte"><h3>Parade et aide</h3><p>${esc(s.parade)}</p><p>${esc(s.aide)}</p><h4>Bien parer</h4><ul>${s.crit.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>${s.img.map(i=>`<img src="img/${i}" alt="Deux pareurs, un de chaque côté de l’élève en appui renversé" style="display:block;width:100%;max-width:480px;height:auto;border-radius:10px;margin-top:8px" data-zoom>`).join('')}</section>
     <div class="alerte">${s.interdit.map(esc).join('<br>')}</div>`}
   const v=GYM.validation;
   return `<h2>✅ Valider un niveau</h2><section class="carte"><h3>Un niveau est validé si…</h3><ul>${v.regles.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><p>${esc(v.qui)}</p><p><b>${esc(v.devise)}</b></p></section>
-  <section class="carte"><h3>Dans l’appli</h3><ol class="cons"><li>Je touche le niveau que je travaille (il s’ouvre quand le précédent est validé).</li><li>Je regarde la vidéo et les consignes. Si je n’y arrive pas, j’essaie les exercices plus faciles proposés en bas.</li><li>Un camarade m’observe et coche les critères : <b>E</b>.</li><li>Je le montre au professeur, qui tape son code : <b>P</b>.</li></ol></section>
-  <section class="carte"><h3>La fiche papier</h3><img src="img/i11.png" alt="Fiche papier de co-évaluation" style="max-height:420px"></section>`;
+  <section class="carte"><h3>Dans l’appli</h3><ol class="cons"><li>Je touche le niveau que je travaille (il s’ouvre quand le précédent est validé).</li><li>Je regarde la vidéo et les consignes. Si je n’y arrive pas, j’essaie les exercices plus faciles proposés en bas.</li><li>Un camarade m’observe et coche les critères : <b>E</b>.</li><li>Je le montre au professeur, qui tape son code : <b>P</b>.</li></ol></section>`;
 }
 
 /* ---------- Envoi au professeur ---------- */
