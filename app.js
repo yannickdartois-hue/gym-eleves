@@ -347,7 +347,7 @@ function vNiveau(k){
   let h=`<div class="ttl" style="--c:${COUL[a.n]}">${esc(a.nom)}<small><span class="L L${n.n}">${n.n}</span> ${esc(n.nom)}</small></div>`;
   if(n.prof)h+=`<div class="alerte">⚠️ Seulement en présence du professeur, avec la parade en place.</div>`;
   {const vus=new Set();n.f.forEach(id=>{const f=fiche(id);if(!f)return;const sig=f.mat.join('|')+'#'+f.img.join('|');if(vus.has(sig))return;vus.add(sig);h+=blocInstall(id,f)})}
-  h+=`<div class="critbox"><b>Critères de réussite</b><ul>${n.crit.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>${n.picto?`<img class="picto-grand" src="${n.picto}" alt="Pictogramme du niveau" data-zoom>`:''}</div>`;
+  h+=`<div class="critbox"><b>Critères de réussite</b><ul>${n.crit.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>${n.picto?`<img class="picto-grand" src="${n.vis||n.picto}" alt="Les étapes du mouvement (toucher pour agrandir)" data-zoom>`:''}</div>`;
   if(S&&S.eleves.length>1)h+=quiNiveau(k);
   h+=S&&S.eleves.length?blocValid(k):'';
   if(n.f.length)h+=n.f.map(id=>`<div class="carte">${blocFiche(id,n.f.length>1||fiche(id).t!==n.nom,true)}</div>`).join('');

@@ -93,8 +93,8 @@ for a in range(1, 7):
     for r in F[str(a)]:
         k = f"{a}{r['n']}"
         pl = PLACE.get(k, {'f': [], 'r': []})
-        pic = f"pictos/a{k}.png" if os.path.exists(f"{B}/pictos/a{k}.png") else ''
-        niv.append({'n': r['n'], 'nom': net(r['nom']), 'crit': [critnet(c) for c in r['crit']], 'picto': pic,
+        pic, vis = f"visuels/m{k}.webp", f"visuels/a{k}.webp"  # v2.92 : dessins refaits (vignette + étapes) ; anciens dans pictos/
+        niv.append({'n': r['n'], 'nom': net(r['nom']), 'crit': [critnet(c) for c in r['crit']], 'picto': pic, 'vis': vis,
                     'f': pl['f'], 'r': pl['r'], 'prof': k in PRESENCE_PROF})
     ateliers.append({'n': a, 'nom': NOMS[a], 'court': COURT[a], 'niv': niv})
 
